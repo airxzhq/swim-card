@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* Base typography and soft slate background for readability */
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f1f5f9;
@@ -53,7 +54,7 @@
 </head>
 <body class="min-h-screen py-4 px-3 sm:py-8 sm:px-6">
 
-  <!-- Top Control Bar (Hidden when printing) -->
+  <!-- Top Control Bar: Swimmer switcher, DSCOL code tools, meet logger, and print button (hidden when printing) -->
   <div class="no-print max-w-4xl mx-auto mb-5 bg-[#1b3b54] text-white rounded-xl shadow-md p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap items-center gap-2.5">
       <div class="flex items-center gap-2">
@@ -133,6 +134,7 @@
 
       <!-- Team Code & Best Stroke Pill Strip -->
       <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <!-- Displays the swimmer's generated DSCOL team code and lets them copy it -->
         <div class="inline-flex items-center gap-1.5 bg-[#f0f6fa] border border-[#cbdce8] px-3 py-1 rounded-full text-xs">
           <span class="font-semibold text-slate-500 uppercase tracking-wider">Team Code:</span>
           <span id="displayTeamCode" class="font-mono font-bold text-[#21445e] tracking-wide">DSCOL-ZEDRICK-2026</span>
@@ -143,12 +145,24 @@
           </button>
         </div>
 
+        <!-- Interactive Best Stroke selector right on the progress card so swimmers can switch anytime -->
         <div class="inline-flex items-center gap-1.5 bg-amber-50/90 border border-amber-200 px-3 py-1 rounded-full text-xs">
-          <span class="text-amber-600 font-bold">★</span>
-          <span class="font-semibold text-slate-600">Best Stroke:</span>
-          <span id="displayBestStroke" class="font-bold text-[#21445e]">Backstroke</span>
+          <span class="text-amber-600 font-bold" aria-hidden="true">★</span>
+          <label for="cardBestStrokeSelect" class="font-semibold text-slate-600 cursor-pointer">Best Stroke:</label>
+          <select
+            id="cardBestStrokeSelect"
+            onchange="updateBestStroke(this.value)"
+            aria-label="Change Best Stroke"
+            class="bg-transparent font-bold text-[#21445e] focus:outline-none focus:underline cursor-pointer pr-0.5"
+          >
+            <option value="Freestyle">Freestyle</option>
+            <option value="Backstroke">Backstroke</option>
+            <option value="Breaststroke">Breaststroke</option>
+            <option value="Butterfly">Butterfly</option>
+          </select>
         </div>
 
+        <!-- Shows whether the current profile is synced to cloud or saved locally -->
         <span id="cloudSyncBadge" class="no-print inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-full text-[11px] font-medium">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
           <span id="cloudSyncText">Cloud Synced</span>
@@ -737,6 +751,7 @@
       return JSON.parse(JSON.stringify(SEED_DATA));
     }
 
+    // Saves the current swimmer state locally and pushes updates to cloud Firestore if connected
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -749,10 +764,12 @@
       }
     }
 
+    // Returns the active swimmer object currently selected on the card
     function getCurrentSwimmer() {
       return appState.swimmers[appState.activeSwimmerId] || Object.values(appState.swimmers)[0];
     }
 
+    // Builds a DSCOL team code in the format DSCOL-NAME-XXXX
     function generateTeamCode(name, digits) {
       const cleanName = (name || "SWIMMER")
         .toUpperCase()
@@ -761,6 +778,7 @@
       return `DSCOL-${cleanName}-${digits}`;
     }
 
+    // Detects which stroke a swim event belongs to based on its event title
     function detectStrokeFromEvent(eventName) {
       const lower = eventName.toLowerCase();
       if (lower.includes("butterfly") || lower.includes("fly")) return "Butterfly";
@@ -881,8 +899,14 @@
       document.getElementById("displaySwimmerName").textContent = swimmer.name;
       document.getElementById("displayTagline").textContent = swimmer.tagline || "Strong strokes. Steady progress. Keep going!";
       document.getElementById("displayTeamCode").textContent = swimmer.code;
-      document.getElementById("displayBestStroke").textContent = swimmer.bestStroke;
+
+      // Sync the on-card Best Stroke dropdown and summary badge with the active swimmer's stroke
+      const cardBestStrokeSelect = document.getElementById("cardBestStrokeSelect");
+      if (cardBestStrokeSelect) {
+        cardBestStrokeSelect.value = swimmer.bestStroke;
+      }
       document.getElementById("focusStrokeSummaryBadge").textContent = `Best Stroke: ${swimmer.bestStroke}`;
+
       document.getElementById("topGoalInput").value = swimmer.topGoal ?? "Beat my own personal best!";
       document.getElementById("nextGoalInput").value = swimmer.nextGoal ?? "";
 
@@ -1105,14 +1129,36 @@
 
     // Copy Team Code to Clipboard (uses execCommand fallback for iframe compatibility)
     window.copyTeamCode = function() {
-      const code = getCurrentSwimmer().code;
-      const tempInput = document.createElement("input");
-      tempInput.value = code;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand("copy");
-      document.body.removeChild(tempInput);
-      showToast(`Copied ${code}!`);
+      const code = getCurrentSwimmer()?.code;
+      if (!code) return;
+
+      const helper = document.createElement("textarea");
+      helper.value = code;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "absolute";
+      helper.style.left = "-9999px";
+      document.body.appendChild(helper);
+      helper.select();
+
+      try {
+        document.execCommand("copy");
+        showToast(`Copied ${code}!`);
+      } catch (err) {
+        console.error("Copy failed:", err);
+        showToast(code);
+      } finally {
+        document.body.removeChild(helper);
+      }
+    };
+
+    // Updates the swimmer's Best Stroke directly from the progress card dropdown
+    window.updateBestStroke = function(newStroke) {
+      if (!newStroke) return;
+      const swimmer = getCurrentSwimmer();
+      swimmer.bestStroke = newStroke;
+      saveState();
+      renderApp();
+      showToast(`Best stroke updated to ${newStroke}!`);
     };
 
     // Inline Goal Updates
