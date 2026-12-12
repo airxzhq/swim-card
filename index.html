@@ -1,346 +1,841 @@
 <!-- ... existing code ... -->
-        <button type="button" id="deleteCardTopBtn" onclick="openDeleteCardModal()" class="w-full text-xs sm:text-sm bg-red-600/90 hover:bg-red-600 text-white font-semibold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer" title="Delete this swimmer card">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-          <span>Delete Card</span>
-        </button>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSCOL Personal Swimming Progress Card</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<!-- ... existing code ... -->
+  <!-- =====================================================================
+       TOP CONTROL BAR (Navy / Slate-Blue DSCOL Motif)
+       ===================================================================== -->
+  <header class="no-print bg-[#0f172a] text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white font-extrabold text-sm">
+              DS
+            </span>
+            <span class="font-bold text-sm sm:text-base tracking-tight">DSCOL Swim Tracker</span>
+          </div>
 
-        <!-- Offline / Phone JSON Backup & Restore Controls -->
-        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
-          <button type="button" onclick="exportBackupJson()" class="text-xs bg-sky-900/80 hover:bg-sky-800 text-sky-100 font-semibold px-2.5 py-2 rounded-xl border border-sky-700/70 transition flex items-center justify-center gap-1 cursor-pointer" title="Download a JSON backup of saved cards & progress">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-            </svg>
-            <span>Backup</span>
+          <!-- Active Role Badge + Quick Swimmer / Manager Mode Toggle in Top Bar -->
+          <span
+            id="headerRoleBadge"
+            class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30"
+          >
+            Swimmer Mode
+          </span>
+
+          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700" role="group" aria-label="Top Bar Mode Toggle">
+            <button
+              type="button"
+              id="topBarSwimmerBtn"
+              onclick="switchTopMode('swimmer')"
+              class="text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer bg-blue-600 text-white"
+            >
+              Swimmer
+            </button>
+            <button
+              type="button"
+              id="topBarManagerBtn"
+              onclick="switchTopMode('manager')"
+              class="text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer text-slate-300 hover:text-white"
+            >
+              Manager
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="swimmerSelect" class="text-xs text-slate-300 font-medium">Swimmer:</label>
+          <select
+            id="swimmerSelect"
+            onchange="handleSwimmerSwitch(this.value)"
+            class="bg-slate-800 text-white text-xs sm:text-sm border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          ></select>
+
+          <button
+            type="button"
+            onclick="openEntryScreen('signup')"
+            class="bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+          >
+            + New Card
           </button>
-          <button type="button" onclick="triggerImportBackupJson()" class="text-xs bg-sky-900/80 hover:bg-sky-800 text-sky-100 font-semibold px-2.5 py-2 rounded-xl border border-sky-700/70 transition flex items-center justify-center gap-1 cursor-pointer" title="Restore cards & progress from a JSON backup file">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12" />
-            </svg>
-            <span>Restore</span>
+
+          <button
+            type="button"
+            onclick="openEntryScreen('signin')"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
+          >
+            Login / Code
           </button>
         </div>
-        <input id="importBackupFileInput" type="file" accept=".json,application/json" onchange="handleImportBackupJson(event)" class="hidden" />
+      </div>
 
-        <button type="button" onclick="signOutToEntryScreen()" class="w-full text-xs sm:text-sm bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-medium px-3.5 py-2 rounded-xl border border-slate-600 transition flex items-center gap-2 cursor-pointer">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span>Sign Out / Switch</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/90">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onclick="openLogMeetModal()"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+          >
+            + Log Swim Meet
+          </button>
+          <button
+            type="button"
+            onclick="openEditCardModal()"
+            class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+          >
+            Edit Card
+          </button>
+          <button
+            type="button"
+            onclick="openEventsModal()"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
+          >
+            Events
+          </button>
+          <button
+            type="button"
+            onclick="openShareModal()"
+            class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+          >
+            Share Link
+          </button>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="bg-white hover:bg-slate-100 text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+          >
+            Print Card
+          </button>
+          <button
+            type="button"
+            onclick="openDeleteCardModal()"
+            class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+          >
+            Delete Card
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="saveStatusLabel" class="text-[11px] text-emerald-300 font-medium">
+            Saved automatically
+          </span>
+          <button
+            type="button"
+            onclick="signOutToLoginScreen()"
+            class="text-xs font-medium text-slate-300 hover:text-white underline underline-offset-2 cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-6">
+    <!-- ===================================================================
+         DEFAULT LOGIN / INPUT ENTRY SCREEN (Swimmer Sign-In, + New Card & Manager Mode)
+         =================================================================== -->
+    <section id="entryScreen" class="no-print max-w-xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-[#0f172a] text-white px-6 py-5 border-b border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">
+            DSCOL Swim Team Sign In
+          </span>
+
+          <!-- Prominent Mode Toggle Right at the Top of Login / Input Screen -->
+          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-700" role="group" aria-label="Login Screen Mode Toggle">
+            <button
+              type="button"
+              id="entrySwimmerModeBtn"
+              onclick="setLoginScreenMode('swimmer')"
+              class="text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer bg-blue-600 text-white"
+            >
+              Swimmer Mode
+            </button>
+            <button
+              type="button"
+              id="entryManagerModeBtn"
+              onclick="setLoginScreenMode('manager')"
+              class="text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer text-slate-300 hover:text-white"
+            >
+              Admin / Manager Mode
+            </button>
+          </div>
+        </div>
+
+        <h1 id="entryScreenTitle" class="text-xl sm:text-2xl font-extrabold mt-2.5">
+          Swimmer Login &amp; New Card
+        </h1>
+        <p id="entryScreenSubtitle" class="text-xs sm:text-sm text-slate-300 mt-1">
+          Type your name to generate a <span class="font-mono text-sky-300">DSCOL-NAME-XXXX</span> code and create a card, or enter an existing code.
+        </p>
+      </div>
+
+      <form onsubmit="handleLoginFormSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label id="entryPrimaryLabel" for="entryCodeOrNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Swimmer Name or DSCOL Code
+          </label>
+          <input
+            type="text"
+            id="entryCodeOrNameInput"
+            placeholder="e.g., ZEDRICK or DSCOL-ZEDRICK-2026"
+            oninput="refreshGeneratedCodePreview(this.value)"
+            class="w-full rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm text-slate-900 uppercase"
+          />
+          <p id="entryCodePreviewText" class="text-xs text-blue-700 font-medium mt-1.5">
+            Generated DSCOL code preview: <span class="font-mono font-bold">DSCOL-SWIMMER-2026</span>
+          </p>
+        </div>
+
+        <div id="entryStrokeContainer">
+          <label for="entryBestStrokeSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Best Stroke
+          </label>
+          <select
+            id="entryBestStrokeSelect"
+            class="w-full rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm text-slate-900 bg-white"
+          >
+            <option value="Freestyle">Freestyle</option>
+            <option value="Backstroke">Backstroke</option>
+            <option value="Breaststroke">Breaststroke</option>
+            <option value="Butterfly">Butterfly</option>
+            <option value="Individual Medley (IM)">Individual Medley (IM)</option>
+          </select>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 select-none cursor-pointer">
+          <input
+            type="checkbox"
+            id="staySignedInCheckbox"
+            checked
+            onchange="toggleStaySignedIn(this.checked)"
+            class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>Keep me signed in and save my progress automatically when I reopen this page</span>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button
+            type="submit"
+            id="entryPrimaryActionBtn"
+            class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition cursor-pointer"
+          >
+            Sign In / Open Card
+          </button>
+          <button
+            type="button"
+            id="entryCreateNewCardBtn"
+            onclick="createNewSwimmerCardFromEntry()"
+            class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition cursor-pointer"
+          >
+            + New Card
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span>Quick codes:</span>
+            <button
+              type="button"
+              onclick="quickCodeSignIn('DSCOL-ZEDRICK-2026')"
+              class="font-mono bg-slate-100 hover:bg-slate-200 text-slate-800 px-2 py-0.5 rounded border border-slate-200 cursor-pointer"
+            >
+              DSCOL-ZEDRICK-2026
+            </button>
+            <button
+              type="button"
+              onclick="quickCodeSignIn('DSCOL-ADMIN-2026')"
+              class="font-mono bg-blue-50 hover:bg-blue-100 text-blue-800 px-2 py-0.5 rounded border border-blue-200 cursor-pointer"
+            >
+              DSCOL-ADMIN-2026
+            </button>
+          </div>
+          <button
+            type="button"
+            onclick="openProgressCardDirectly()"
+            class="font-semibold text-blue-700 hover:text-blue-900 cursor-pointer"
+          >
+            Open Card View &rarr;
+          </button>
+        </div>
+      </form>
+    </section>
+<!-- ... existing code ... -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label for="cardBestStrokeSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Best Stroke (Editable on Card)
+              </label>
+              <select
+                id="cardBestStrokeSelect"
+                onchange="updateBestStrokeOnCard(this.value)"
+                class="w-full sm:w-auto rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              >
+                <option value="Freestyle">Freestyle</option>
+                <option value="Backstroke">Backstroke</option>
+                <option value="Breaststroke">Breaststroke</option>
+                <option value="Butterfly">Butterfly</option>
+                <option value="Individual Medley (IM)">Individual Medley (IM)</option>
+              </select>
+            </div>
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Main Goal (Click to Edit)
+              </div>
+              <p
+                id="displayMainGoal"
+                contenteditable="true"
+                onblur="saveInlineField('mainGoal', this.textContent)"
+                class="text-sm font-semibold text-slate-800 rounded px-1.5 py-0.5 -mx-1.5 hover:bg-slate-100 focus:bg-blue-50 focus:outline-none"
+              ></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Stat Summary Cards -->
+        <div class="grid grid-cols-2 gap-3 lg:w-72 shrink-0">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Faster Races</div>
+            <div id="statFasterRatio" class="text-xl font-extrabold text-emerald-700 mt-1">0/0</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Auto-calculated vs earliest</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Biggest Drop</div>
+            <div id="statLargestDrop" class="text-xl font-extrabold text-blue-700 mt-1">0.00s</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Auto-calculated time drop</div>
+          </div>
+          <div class="col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Next Personal Best Target (Click to Edit)</div>
+            <p
+              id="displayNextPbGoal"
+              contenteditable="true"
+              onblur="saveInlineField('nextPbGoal', this.textContent)"
+              class="text-xs sm:text-sm font-semibold text-slate-800 mt-1 rounded px-1 py-0.5 hover:bg-slate-100 focus:bg-blue-50 focus:outline-none"
+            ></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Race Times Table: Editable times & meet headers; auto-calculated improvement column is read-only -->
+      <div class="px-6 py-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">
+            Race Times &amp; Time Progression
+          </h2>
+          <span class="text-xs text-slate-500">
+            Times &amp; meet headers are editable; <strong class="text-slate-700">Time Improvement</strong> calculates automatically.
+          </span>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#0f172a] text-white text-xs uppercase tracking-wider">
+                <th class="py-3 px-4 font-semibold">Event</th>
+                <th class="py-3 px-4 font-semibold">Meets (Click Header to Edit)</th>
+                <th class="py-3 px-4 font-semibold">Personal Best</th>
+                <th class="py-3 px-4 font-semibold">Time Improvement (Auto)</th>
+              </tr>
+            </thead>
+            <tbody id="raceTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Targeted Coaching Tips -->
+      <div class="px-6 pb-6">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 mb-3">
+          Targeted Stroke &amp; Race Tips
+        </h2>
+        <div id="coachingTipsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- Editable Card Footer Quote -->
+      <footer class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <p
+          id="displayFooterQuote"
+          contenteditable="true"
+          onblur="saveInlineField('footerQuote', this.textContent)"
+          class="italic font-medium text-slate-700 rounded px-1.5 py-0.5 hover:bg-slate-200/60 focus:bg-blue-50 focus:outline-none"
+        ></p>
+        <span class="font-semibold text-slate-500">DSCOL Swim Team Progress Card</span>
+      </footer>
+    </article>
+  </main>
+
+  <!-- =====================================================================
+       INLINE CONFIRMATION MODAL FOR DELETING A CARD (No browser confirm())
+       ===================================================================== -->
+  <div id="deleteCardModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">Delete Swimmer Card?</h3>
+      <p id="deleteCardMessage" class="text-sm text-slate-600">
+        Are you sure you want to remove this swimmer card? Your remaining saved cards stay intact.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onclick="closeModal('deleteCardModal')"
+          class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="confirmDeleteCard()"
+          class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+        >
+          Delete Card
         </button>
       </div>
-    </aside>
+    </div>
+  </div>
 <!-- ... existing code ... -->
-    // Restores saved swimmer cards and active session state from localStorage
+    const STORAGE_KEY = "dscol_swim_card_v3_state";
+    const ADMIN_CODES = ["DSCOL-ADMIN-2026", "DSCOL-COACH-2026"];
+<!-- ... existing code ... -->
+    // Loads saved swimmers, meets, times, permissions, and session state from localStorage
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.swimmers) && parsed.swimmers.length > 0) {
+            const staySignedIn = parsed.staySignedIn !== undefined ? Boolean(parsed.staySignedIn) : true;
             return {
               swimmers: parsed.swimmers,
               activeSwimmerId: parsed.activeSwimmerId || parsed.swimmers[0].id,
               ownedSwimmerId: parsed.ownedSwimmerId || parsed.swimmers[0].id,
-              sessionRole: parsed.sessionRole || "swimmer",
-              adminCodeUsed: parsed.adminCodeUsed || "",
-              adminUnlockedInSession: Boolean(parsed.adminUnlockedInSession),
+              mode: parsed.mode === "manager" ? "manager" : "swimmer",
+              managerVerified: Boolean(parsed.managerVerified),
               permittedSwimmerIds: Array.isArray(parsed.permittedSwimmerIds) ? parsed.permittedSwimmerIds : [],
-              // Remembers whether user signed out explicitly or should resume directly into their card on reload
-              isSignedIn: parsed.isSignedIn !== undefined ? Boolean(parsed.isSignedIn) : true
+              staySignedIn,
+              // Auto-login on reopen when staySignedIn is enabled and the user had an active session;
+              // otherwise show the Login / Input screen by default on first visit or after signing out.
+              isSignedIn: staySignedIn ? Boolean(parsed.isSignedIn) : false
             };
           }
         }
       } catch (err) {
-        console.error("Could not load saved state:", err);
+        console.error("Error loading saved state from localStorage:", err);
       }
+
       const defaults = createDefaultSwimmers();
       return {
         swimmers: defaults,
         activeSwimmerId: defaults[0].id,
         ownedSwimmerId: defaults[0].id,
-        sessionRole: "swimmer",
-        adminCodeUsed: "",
-        adminUnlockedInSession: false,
+        mode: "swimmer",
+        managerVerified: false,
         permittedSwimmerIds: [],
+        staySignedIn: true,
         isSignedIn: false
       };
     }
 
-    // Persists the current state dictionary to browser localStorage
-    function saveState() {
+    // Persists every progress update automatically to localStorage so reopening restores progress
+    function persistState(statusMessage = "Saved automatically") {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const label = document.getElementById("saveStatusLabel");
+        if (label) {
+          label.textContent = statusMessage;
+        }
       } catch (err) {
-        console.error("Could not save state:", err);
+        console.error("Failed to save state to localStorage:", err);
       }
     }
 <!-- ... existing code ... -->
-    // =====================================================================
-    // ENTRY SCREEN (SIGN IN / SIGN UP) HANDLERS
-    // =====================================================================
-    window.openEntryScreen = function() {
-      pendingGeneratedDigits = String(Math.floor(1000 + Math.random() * 9000));
-      const inp = document.getElementById("entryNameOrCodeInput");
-      if (inp) inp.value = "";
-      setEntryRole(isAdminSession() ? "admin" : "swimmer");
-      document.getElementById("cardWorkspace")?.classList.add("hidden");
-      document.getElementById("entryScreen")?.classList.remove("hidden");
-      setTimeout(() => inp?.focus(), 50);
+    let state = loadState();
+    let generatedCodeSuffix = String(Math.floor(1000 + Math.random() * 9000));
+    let loginScreenRole = state.mode === "manager" ? "manager" : "swimmer";
+    let loginScreenIntent = "signin"; // "signin" or "signup"
+
+    // Switches Swimmer vs Manager mode directly from the top control bar
+    window.switchTopMode = function(targetMode) {
+      if (targetMode === "manager") {
+        if (state.managerVerified) {
+          state.mode = "manager";
+          state.isSignedIn = true;
+          persistState("Manager mode active");
+          renderApp();
+          showToast("Switched to Manager Mode.");
+        } else {
+          openEntryScreen("signin", "manager");
+        }
+        return;
+      }
+
+      state.mode = "swimmer";
+      const accessible = getAccessibleSwimmers();
+      if (!accessible.some((s) => s.id === state.activeSwimmerId)) {
+        state.activeSwimmerId = state.ownedSwimmerId || (accessible[0] && accessible[0].id) || state.swimmers[0].id;
+      }
+      persistState("Swimmer mode active");
+      renderApp();
+      showToast("Switched to Swimmer Mode.");
     };
 
-    // Explicitly signs out of auto-resume session and returns to the clean entry screen
-    window.signOutToEntryScreen = function() {
+    // Sets Swimmer Mode or Admin/Manager Mode on the default Login / Input screen
+    window.setLoginScreenMode = function(role) {
+      loginScreenRole = role === "manager" ? "manager" : "swimmer";
+      syncLoginScreenUI();
+      const input = document.getElementById("entryCodeOrNameInput");
+      if (input) {
+        if (loginScreenRole === "manager" && !ADMIN_CODES.includes(input.value.trim().toUpperCase())) {
+          input.value = "DSCOL-ADMIN-2026";
+        } else if (loginScreenRole === "swimmer" && ADMIN_CODES.includes(input.value.trim().toUpperCase())) {
+          input.value = "";
+        }
+        refreshGeneratedCodePreview(input.value);
+        input.focus();
+      }
+    };
+
+    function syncLoginScreenUI() {
+      const swimmerBtn = document.getElementById("entrySwimmerModeBtn");
+      const managerBtn = document.getElementById("entryManagerModeBtn");
+      const titleEl = document.getElementById("entryScreenTitle");
+      const subtitleEl = document.getElementById("entryScreenSubtitle");
+      const labelEl = document.getElementById("entryPrimaryLabel");
+      const inputEl = document.getElementById("entryCodeOrNameInput");
+      const strokeBox = document.getElementById("entryStrokeContainer");
+      const newCardBtn = document.getElementById("entryCreateNewCardBtn");
+      const submitBtn = document.getElementById("entryPrimaryActionBtn");
+      const previewEl = document.getElementById("entryCodePreviewText");
+
+      const isManager = loginScreenRole === "manager";
+
+      if (swimmerBtn && managerBtn) {
+        swimmerBtn.className = !isManager
+          ? "text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer bg-blue-600 text-white"
+          : "text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer text-slate-300 hover:text-white";
+        managerBtn.className = isManager
+          ? "text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer bg-blue-600 text-white"
+          : "text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer text-slate-300 hover:text-white";
+      }
+
+      if (isManager) {
+        if (titleEl) titleEl.textContent = "Admin / Manager Login";
+        if (subtitleEl) subtitleEl.textContent = "Enter a DSCOL Admin/Manager code (such as DSCOL-ADMIN-2026 or DSCOL-COACH-2026) to access swimmer cards.";
+        if (labelEl) labelEl.textContent = "Admin / Manager Code";
+        if (inputEl) inputEl.placeholder = "e.g., DSCOL-ADMIN-2026";
+        if (strokeBox) strokeBox.classList.add("hidden");
+        if (newCardBtn) newCardBtn.classList.add("hidden");
+        if (submitBtn) submitBtn.textContent = "Sign In as Manager";
+        if (previewEl) previewEl.textContent = "Manager codes grant access across DSCOL swimmer cards.";
+      } else {
+        if (titleEl) titleEl.textContent = loginScreenIntent === "signup" ? "Create New DSCOL Swimmer Card" : "Swimmer Login & New Card";
+        if (subtitleEl) subtitleEl.innerHTML = 'Enter your name to generate a <span class="font-mono text-blue-700">DSCOL-NAME-XXXX</span> code, or sign in with an existing swimmer code.';
+        if (labelEl) labelEl.textContent = "Swimmer Name or DSCOL Code";
+        if (inputEl) inputEl.placeholder = "e.g., ZEDRICK or DSCOL-ZEDRICK-2026";
+        if (strokeBox) strokeBox.classList.remove("hidden");
+        if (newCardBtn) newCardBtn.classList.remove("hidden");
+        if (submitBtn) submitBtn.textContent = "Sign In / Open Card";
+      }
+
+      const stayBox = document.getElementById("staySignedInCheckbox");
+      if (stayBox) stayBox.checked = Boolean(state.staySignedIn);
+    }
+
+    // Updates live DSCOL-NAME-XXXX preview as the user types a swimmer name
+    window.refreshGeneratedCodePreview = function(rawVal) {
+      const previewEl = document.getElementById("entryCodePreviewText");
+      if (!previewEl || loginScreenRole === "manager") return;
+      const trimmed = (rawVal || "").trim().toUpperCase();
+      if (!trimmed) {
+        previewEl.innerHTML = `Generated DSCOL code preview: <span class="font-mono font-bold">DSCOL-SWIMMER-${generatedCodeSuffix}</span>`;
+        return;
+      }
+      if (trimmed.startsWith("DSCOL-")) {
+        previewEl.innerHTML = `Signing in with code: <span class="font-mono font-bold">${escapeHtml(trimmed)}</span>`;
+        return;
+      }
+      const cleanSlug = trimmed.replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "") || "SWIMMER";
+      previewEl.innerHTML = `Generated DSCOL code preview: <span class="font-mono font-bold">DSCOL-${escapeHtml(cleanSlug)}-${generatedCodeSuffix}</span>`;
+    };
+
+    window.toggleStaySignedIn = function(checked) {
+      state.staySignedIn = Boolean(checked);
+      persistState(state.staySignedIn ? "Auto-login enabled" : "Auto-login off");
+    };
+
+    // Opens the Login / Input screen explicitly
+    window.openEntryScreen = function(intent = "signin", preferredRole = null) {
+      loginScreenIntent = intent;
+      loginScreenRole = preferredRole === "manager" || preferredRole === "swimmer"
+        ? preferredRole
+        : (state.mode === "manager" ? "manager" : "swimmer");
+      generatedCodeSuffix = String(Math.floor(1000 + Math.random() * 9000));
+
+      const entryEl = document.getElementById("entryScreen");
+      const cardEl = document.getElementById("progressCardMain");
+      const inputEl = document.getElementById("entryCodeOrNameInput");
+
+      syncLoginScreenUI();
+      if (inputEl) {
+        inputEl.value = loginScreenRole === "manager" ? "DSCOL-ADMIN-2026" : "";
+        refreshGeneratedCodePreview(inputEl.value);
+      }
+      if (cardEl) cardEl.classList.add("hidden");
+      if (entryEl) {
+        entryEl.classList.remove("hidden");
+        setTimeout(() => inputEl?.focus(), 30);
+      }
+    };
+
+    // Signs out of the active session while keeping all saved swimmer cards intact in localStorage
+    window.signOutToLoginScreen = function() {
       state.isSignedIn = false;
-      saveState();
-      openEntryScreen();
-      showToast("Signed out. Your saved cards stay on this device.");
+      persistState("Signed out (cards saved)");
+      openEntryScreen("signin", state.mode);
     };
 
-    // Shows the progress card workspace and marks the session as signed in
-    window.showProgressCardView = function() {
-      state.isSignedIn = true;
-      saveState();
-      document.getElementById("entryScreen")?.classList.add("hidden");
-      document.getElementById("cardWorkspace")?.classList.remove("hidden");
-      closeSidebarRoleCodeBox();
-    };
-<!-- ... existing code ... -->
-      // Check Manager / Admin code regardless of tab
-      if (ADMIN_CODES.includes(raw)) {
-        state.sessionRole = "admin";
-        state.adminCodeUsed = raw;
-        state.adminUnlockedInSession = true;
-        state.isSignedIn = true;
-        saveState();
-        renderApp();
-        showProgressCardView();
-        showToast("Signed in with Manager Mode!");
-        return;
-      }
+    // Handles login or sign-up submission from the default entry form
+    window.handleLoginFormSubmit = function(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById("entryCodeOrNameInput");
+      const strokeEl = document.getElementById("entryBestStrokeSelect");
+      const raw = (inputEl?.value || "").trim();
+      const upper = raw.toUpperCase();
 
-      if (entryRoleMode === "admin") {
-        showToast("Invalid Manager code. Try DSCOL-ADMIN-2026 or DSCOL-COACH-2026.");
-        return;
-      }
-
-      // Match existing swimmer code
-      if (raw.startsWith("DSCOL-")) {
-        const found = state.swimmers.find(s => s.teamCode.toUpperCase() === raw);
-        if (!found) {
-          showToast(`Code "${raw}" not found. Check spelling or click "+ New Card".`);
+      if (loginScreenRole === "manager" || ADMIN_CODES.includes(upper)) {
+        if (!ADMIN_CODES.includes(upper)) {
+          showToast("Enter a valid DSCOL Admin/Manager code (e.g., DSCOL-ADMIN-2026).");
           return;
         }
-        state.sessionRole = "swimmer";
-        state.ownedSwimmerId = found.id;
-        state.activeSwimmerId = found.id;
+        state.mode = "manager";
+        state.managerVerified = true;
         state.isSignedIn = true;
-        saveState();
-        renderApp();
-        showProgressCardView();
-        showToast(`Welcome back, ${found.name}!`);
+        if (!state.activeSwimmerId && state.swimmers[0]) {
+          state.activeSwimmerId = state.swimmers[0].id;
+        }
+        persistState("Signed in as Manager");
+        openProgressCardDirectly();
+        showToast("Signed in to Admin / Manager Mode.");
         return;
       }
 
-      // Match existing swimmer by name or create a new card
-      const existingByName = state.swimmers.find(s => s.name.toUpperCase() === raw);
-      if (existingByName) {
-        state.sessionRole = "swimmer";
-        state.ownedSwimmerId = existingByName.id;
-        state.activeSwimmerId = existingByName.id;
-        state.isSignedIn = true;
-        saveState();
-        renderApp();
-        showProgressCardView();
-        showToast(`Opened ${existingByName.name}'s card (${existingByName.teamCode}).`);
+      if (!raw) {
+        createNewSwimmerCardFromEntry();
         return;
       }
 
-      createNewCardFromEntry();
+      // Check if an existing swimmer matches by DSCOL code or name
+      const matched = state.swimmers.find(
+        (s) => s.teamCode.toUpperCase() === upper || s.name.toUpperCase() === upper
+      );
+
+      if (matched) {
+        state.mode = "swimmer";
+        state.activeSwimmerId = matched.id;
+        state.ownedSwimmerId = matched.id;
+        state.isSignedIn = true;
+        persistState(`Signed in as ${matched.name}`);
+        openProgressCardDirectly();
+        showToast(`Welcome back, ${matched.name}!`);
+        return;
+      }
+
+      // Otherwise create a new swimmer card with the typed name and generated DSCOL code
+      createNewSwimmerCardFromEntry(raw, strokeEl?.value || "Freestyle");
     };
 
-    // Creates a brand-new swimmer card with a generated DSCOL code from the entry screen
-    window.createNewCardFromEntry = function() {
-      const rawName = (document.getElementById("entryNameOrCodeInput")?.value || "").trim().toUpperCase();
-      if (!rawName || rawName.startsWith("DSCOL-")) {
-        showToast("Type your swimmer name first, then click + New Card.");
-        document.getElementById("entryNameOrCodeInput")?.focus();
-        return;
-      }
-      const stroke = document.getElementById("entryBestStrokeSelect")?.value || "Freestyle";
-      const cleanCodeName = rawName.replace(/[^A-Z0-9]/g, "") || "SWIMMER";
-      const newCode = `DSCOL-${cleanCodeName}-${pendingGeneratedDigits}`;
-      const newId = "swimmer-" + Date.now();
+    // Creates a new swimmer card with a generated DSCOL-NAME-XXXX code
+    window.createNewSwimmerCardFromEntry = function(customName = "", customStroke = "") {
+      const inputEl = document.getElementById("entryCodeOrNameInput");
+      const strokeEl = document.getElementById("entryBestStrokeSelect");
+      const rawInput = (customName || inputEl?.value || "").trim();
+      const cleanName = rawInput && !rawInput.toUpperCase().startsWith("DSCOL-")
+        ? rawInput.toUpperCase()
+        : `SWIMMER ${state.swimmers.length + 1}`;
+      const slug = cleanName.replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "") || "SWIMMER";
+      const code = `DSCOL-${slug}-${generatedCodeSuffix}`;
+      const bestStroke = customStroke || strokeEl?.value || "Freestyle";
 
-      const newSwimmer = {
-        id: newId,
-        name: rawName,
-        teamCode: newCode,
-        bestStroke: stroke,
-        tagline: "Every lap is a step forward. Trust your training and celebrate every drop in time!",
-        goal: "Beat my own personal best!",
-        nextGoal: `Drop 1.00s in my main ${stroke} event this season.`,
-        footerQuote: "\"Success isn't always about greatness. It's about consistency.\" — DSCOL Swim Team",
-        shareEnabled: true,
-        shareToken: Math.random().toString(36).substring(2, 8).toUpperCase(),
-        events: ["50m Freestyle", "100m Freestyle", "50m Backstroke", "50m Breaststroke", "50m Butterfly"],
-        meets: [
-          {
-            id: "meet-" + Date.now(),
-            name: "Baseline Time Trial",
-            date: "Dec 12, 2026",
-            times: {}
-          }
-        ]
-      };
-
+      const newSwimmer = createBlankSwimmer(cleanName, code, bestStroke);
       state.swimmers.push(newSwimmer);
-      state.sessionRole = "swimmer";
-      state.ownedSwimmerId = newId;
-      state.activeSwimmerId = newId;
+      state.mode = "swimmer";
+      state.activeSwimmerId = newSwimmer.id;
+      state.ownedSwimmerId = newSwimmer.id;
       state.isSignedIn = true;
-      saveState();
+      generatedCodeSuffix = String(Math.floor(1000 + Math.random() * 9000));
+
+      persistState(`Created ${newSwimmer.name}`);
+      openProgressCardDirectly();
+      showToast(`Created card for ${newSwimmer.name} (${newSwimmer.teamCode}).`);
+    };
+
+    window.quickCodeSignIn = function(code) {
+      const upper = (code || "").trim().toUpperCase();
+      loginScreenRole = ADMIN_CODES.includes(upper) ? "manager" : "swimmer";
+      syncLoginScreenUI();
+      const inputEl = document.getElementById("entryCodeOrNameInput");
+      if (inputEl) inputEl.value = upper;
+      handleLoginFormSubmit({ preventDefault: () => {} });
+    };
+
+    window.openProgressCardDirectly = function() {
+      const entryEl = document.getElementById("entryScreen");
+      const cardEl = document.getElementById("progressCardMain");
+      if (entryEl) entryEl.classList.add("hidden");
+      if (cardEl) cardEl.classList.remove("hidden");
       renderApp();
-      showProgressCardView();
-      showToast(`Created card for ${rawName}! Your code: ${newCode}`);
     };
 
-    // Quick-opens a demo code directly from the entry screen
-    window.quickOpenDemo = function(code) {
-      const input = document.getElementById("entryNameOrCodeInput");
-      if (input) input.value = code;
-      updateEntryPreview(code);
-      handleQuickEntry({ preventDefault: () => {} });
-    };
-
-    // Opens the first default swimmer card directly
-    window.openSampleCardDirectly = function() {
-      const first = state.swimmers[0];
-      if (first) {
-        state.sessionRole = "swimmer";
-        state.ownedSwimmerId = first.id;
-        state.activeSwimmerId = first.id;
-        state.isSignedIn = true;
-        saveState();
+    // Updates any card text field directly on the card sheet and persists immediately
+    window.saveInlineField = function(fieldKey, rawValue) {
+      const swimmer = getActiveSwimmer();
+      if (!swimmer) return;
+      const nextVal = (rawValue || "").trim();
+      if (!nextVal) {
         renderApp();
-        showProgressCardView();
+        return;
       }
+      if (fieldKey === "name") {
+        swimmer.name = nextVal.toUpperCase();
+      } else if (fieldKey === "teamCode") {
+        swimmer.teamCode = nextVal.toUpperCase();
+      } else if (fieldKey === "tagline") {
+        swimmer.tagline = nextVal;
+      } else if (fieldKey === "mainGoal") {
+        swimmer.mainGoal = nextVal;
+      } else if (fieldKey === "nextPbGoal") {
+        swimmer.nextPbGoal = nextVal;
+      } else if (fieldKey === "footerQuote") {
+        swimmer.footerQuote = nextVal;
+      }
+      persistState("Card edits saved");
+      renderApp();
+    };
+
+    // Updates Best Stroke directly on the card sheet and persists immediately
+    window.updateBestStrokeOnCard = function(strokeValue) {
+      const swimmer = getActiveSwimmer();
+      if (!swimmer || !strokeValue) return;
+      swimmer.bestStroke = strokeValue;
+      persistState("Best stroke saved");
+      renderApp();
+      showToast(`Best stroke updated to ${strokeValue}.`);
+    };
+
+    // Opens the inline Delete Card confirmation modal
+    window.openDeleteCardModal = function() {
+      const swimmer = getActiveSwimmer();
+      if (!swimmer) return;
+      const msgEl = document.getElementById("deleteCardMessage");
+      if (msgEl) {
+        msgEl.textContent = `Delete the card for ${swimmer.name} (${swimmer.teamCode})? This cannot be undone.`;
+      }
+      openModal("deleteCardModal");
+    };
+
+    // Confirms card deletion and persists updated swimmer list
+    window.confirmDeleteCard = function() {
+      const swimmer = getActiveSwimmer();
+      if (!swimmer) return;
+      const deletedName = swimmer.name;
+      state.swimmers = state.swimmers.filter((s) => s.id !== swimmer.id);
+
+      if (state.swimmers.length === 0) {
+        const fresh = createDefaultSwimmers();
+        state.swimmers = fresh;
+        state.activeSwimmerId = fresh[0].id;
+        state.ownedSwimmerId = fresh[0].id;
+      } else {
+        if (state.activeSwimmerId === swimmer.id) {
+          state.activeSwimmerId = state.swimmers[0].id;
+        }
+        if (state.ownedSwimmerId === swimmer.id) {
+          state.ownedSwimmerId = state.swimmers[0].id;
+        }
+      }
+
+      closeModal("deleteCardModal");
+      persistState(`Deleted ${deletedName}`);
+      renderApp();
+      showToast(`Deleted card for ${deletedName}.`);
     };
 <!-- ... existing code ... -->
-    // Downloads a JSON backup file containing saved swimmers and session state
-    window.exportBackupJson = function() {
-      try {
-        const payload = {
-          app: "DSCOL_SWIM_TRACKER",
-          exportedAt: new Date().toISOString(),
-          swimmers: state.swimmers,
-          ownedSwimmerId: state.ownedSwimmerId,
-          activeSwimmerId: state.activeSwimmerId,
-          sessionRole: state.sessionRole,
-          adminCodeUsed: state.adminCodeUsed,
-          adminUnlockedInSession: state.adminUnlockedInSession,
-          permittedSwimmerIds: state.permittedSwimmerIds
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        const activeSw = getActiveSwimmer();
-        const tag = activeSw ? activeSw.teamCode.toLowerCase() : "dscol-cards";
-        link.href = url;
-        link.download = `${tag}-backup.json`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showToast("Downloaded JSON backup file!");
-      } catch (err) {
-        showToast("Could not export backup on this browser.");
+    // Syncs the top-bar Swimmer / Manager toggle and badge with current state
+    function syncTopBarRoleUI() {
+      const badge = document.getElementById("headerRoleBadge");
+      const swimmerBtn = document.getElementById("topBarSwimmerBtn");
+      const managerBtn = document.getElementById("topBarManagerBtn");
+      const isMgr = state.mode === "manager" && state.managerVerified;
+
+      if (badge) {
+        badge.textContent = isMgr ? "Manager Mode" : "Swimmer Mode";
       }
-    };
-
-    // Opens the file picker to select a JSON backup file
-    window.triggerImportBackupJson = function() {
-      const fileInput = document.getElementById("importBackupFileInput");
-      if (fileInput) {
-        fileInput.value = "";
-        fileInput.click();
+      if (swimmerBtn && managerBtn) {
+        swimmerBtn.className = !isMgr
+          ? "text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer bg-blue-600 text-white"
+          : "text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer text-slate-300 hover:text-white";
+        managerBtn.className = isMgr
+          ? "text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer bg-blue-600 text-white"
+          : "text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer text-slate-300 hover:text-white";
       }
-    };
-
-    // Parses and merges swimmer cards from an imported JSON backup file
-    window.handleImportBackupJson = function(event) {
-      const file = event?.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(String(e.target?.result || "{}"));
-          if (!parsed || !Array.isArray(parsed.swimmers) || parsed.swimmers.length === 0) {
-            showToast("Backup file has no valid swimmer cards.");
-            return;
-          }
-          // Merge imported swimmer cards by ID or teamCode while preserving existing cards
-          const byId = new Map(state.swimmers.map(s => [s.id, s]));
-          parsed.swimmers.forEach(imp => {
-            if (imp && imp.name && imp.teamCode) {
-              const existingMatch = state.swimmers.find(s => s.teamCode.toUpperCase() === String(imp.teamCode).toUpperCase());
-              const targetId = existingMatch ? existingMatch.id : (imp.id || ("swimmer-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)));
-              byId.set(targetId, { ...imp, id: targetId });
-            }
-          });
-          state.swimmers = Array.from(byId.values());
-          const firstRestored = state.swimmers[0];
-          state.activeSwimmerId = firstRestored.id;
-          if (!isAdminSession()) {
-            state.ownedSwimmerId = firstRestored.id;
-          }
-          state.isSignedIn = true;
-          saveState();
-          renderApp();
-          showProgressCardView();
-          showToast(`Restored ${parsed.swimmers.length} swimmer card(s) from backup!`);
-        } catch (err) {
-          showToast("Invalid JSON backup file.");
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    // Checks URL query parameters for personalized share links (?share=DSCOL-...&token=...)
-    function checkUrlShareParams() {
-      const params = new URLSearchParams(window.location.search);
-      const shareCode = (params.get("share") || "").trim().toUpperCase();
-      const token = (params.get("token") || "").trim().toUpperCase();
-      if (!shareCode) return false;
-
-      const target = state.swimmers.find(s => s.teamCode.toUpperCase() === shareCode);
-      if (target && target.shareEnabled !== false && (!target.shareToken || target.shareToken.toUpperCase() === token)) {
-        if (!state.permittedSwimmerIds.includes(target.id)) {
-          state.permittedSwimmerIds.push(target.id);
-        }
-        state.activeSwimmerId = target.id;
-        state.isSignedIn = true;
-        saveState();
-        renderApp();
-        showProgressCardView();
-        showToast(`Opened ${target.name}'s shared progress card.`);
-        return true;
-      }
-      return false;
     }
 
-    // Initializes the app and resumes the saved session when signed in
-    window.addEventListener("DOMContentLoaded", () => {
-      renderApp();
-      const openedFromShare = checkUrlShareParams();
-      if (!openedFromShare) {
-        if (state.isSignedIn) {
-          showProgressCardView();
-        } else {
-          openEntryScreen();
-        }
+    // Main render routine keeping card fields editable while auto-computing time improvements
+    function renderApp() {
+      syncTopBarRoleUI();
+      const swimmer = getActiveSwimmer();
+      if (!swimmer) return;
+
+      const entryEl = document.getElementById("entryScreen");
+      const cardEl = document.getElementById("progressCardMain");
+
+      // Show the Login / Input screen by default unless signed in or viewing via a valid share link
+      if (!state.isSignedIn) {
+        if (entryEl) entryEl.classList.remove("hidden");
+        if (cardEl) cardEl.classList.add("hidden");
+        syncLoginScreenUI();
+        return;
       }
+
+      if (entryEl) entryEl.classList.add("hidden");
+      if (cardEl) cardEl.classList.remove("hidden");
+
+      renderSwimmerDropdown();
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText("displaySwimmerName", swimmer.name);
+      setText("displayTeamCode", swimmer.teamCode);
+      setText("displayTagline", swimmer.tagline || "DSCOL Personal Swimming Progress Card");
+      setText("displayMainGoal", swimmer.mainGoal || "Drop personal best times and swim clean strokes.");
+      setText("displayNextPbGoal", swimmer.nextPbGoal || "Set your next target time.");
+      setText("displayFooterQuote", swimmer.footerQuote || "Every lap is a chance to improve.");
+
+      const strokeSelect = document.getElementById("cardBestStrokeSelect");
+      if (strokeSelect) {
+        strokeSelect.value = swimmer.bestStroke || "Freestyle";
+      }
+
+      const summary = computeOverallSummary(swimmer);
+      setText("statFasterRatio", `${summary.fasterCount}/${summary.totalEvents}`);
+      setText("statLargestDrop", summary.largestDrop > 0 ? `-${summary.largestDrop.toFixed(2)}s` : "0.00s");
+
+      renderRaceTable(swimmer);
+      renderCoachingTips(swimmer);
+    }
+
+    // Initializes app on load, respects share links & saved sessions, and defaults to Login / Input screen
+    window.addEventListener("DOMContentLoaded", () => {
+      handleShareUrlIfPresent();
+      refreshGeneratedCodePreview("");
+      renderApp();
     });
   </script>
 </body>
