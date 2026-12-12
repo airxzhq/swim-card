@@ -105,6 +105,13 @@
         Events
       </button>
 
+      <button type="button" id="editCardTopBtn" onclick="openEditProfileModal()" class="text-xs sm:text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Edit swimmer name, code, motto, stroke, and goals">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+        </svg>
+        <span>Edit Card</span>
+      </button>
+
       <button type="button" id="shareCardTopBtn" onclick="openShareCardModal()" class="text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -242,15 +249,15 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
       <div>
         <div class="flex flex-wrap items-center gap-2.5">
-          <h2 id="displaySwimmerName" class="text-2xl sm:text-3xl font-extrabold text-[#21445e] tracking-tight">SWIMMER</h2>
-          <span id="displayTeamCode" class="font-mono text-xs font-bold bg-[#e5eff6] text-[#21445e] px-2.5 py-1 rounded-md border border-[#c8dce9]">DSCOL-SWIMMER-0000</span>
+          <h2 id="displaySwimmerName" onclick="openEditProfileModal()" title="Click to edit swimmer details" class="text-2xl sm:text-3xl font-extrabold text-[#21445e] tracking-tight cursor-pointer hover:underline decoration-sky-400/70">SWIMMER</h2>
+          <span id="displayTeamCode" onclick="openEditProfileModal()" title="Click to edit card code or details" class="font-mono text-xs font-bold bg-[#e5eff6] text-[#21445e] px-2.5 py-1 rounded-md border border-[#c8dce9] cursor-pointer hover:bg-sky-100">DSCOL-SWIMMER-0000</span>
           <span id="cloudSyncBadge" class="no-print inline-flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-600 px-2.5 py-1 rounded-full text-[11px] font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             <span id="cloudSyncText">Local Mode</span>
           </span>
         </div>
 
-        <p id="displayTagline" class="text-xs sm:text-sm text-slate-600 mt-1.5">Strong strokes. Steady progress. Keep going!</p>
+        <p id="displayTagline" onclick="openEditProfileModal()" title="Click to edit motto" class="text-xs sm:text-sm text-slate-600 mt-1.5 cursor-pointer hover:text-[#21445e]">Strong strokes. Steady progress. Keep going!</p>
 
         <!-- On-card Best Stroke selector & top goal -->
         <div class="mt-3 flex flex-wrap items-center gap-3 text-xs">
@@ -351,9 +358,9 @@
       </div>
     </section>
 
-    <!-- Footer Quote & Next Personal-Best Goal -->
+      <!-- Footer Quote & Next Personal-Best Goal -->
     <footer class="pt-2">
-      <p class="text-center text-xs sm:text-sm font-medium text-slate-600 mb-5">
+      <p id="displayFooterQuote" onclick="openEditProfileModal()" title="Click to customize quote" class="text-center text-xs sm:text-sm font-medium text-slate-600 mb-5 cursor-pointer hover:text-[#21445e]">
         “Medals are bonuses. My real achievement is how much I have improved.”
       </p>
 
@@ -489,39 +496,27 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- MODAL 1D: Delete Swimmer Card Confirmation (No browser confirm() popups) -->
-  <div id="deleteCardModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-      <h3 class="text-lg font-bold text-red-700 mb-2">Delete Swim Card?</h3>
-      <p class="text-xs sm:text-sm text-slate-600 mb-5">
-        Are you sure you want to delete <strong id="deleteTargetName" class="text-slate-900">SWIMMER</strong> (<span id="deleteTargetCode" class="font-mono text-xs">DSCOL-...</span>)? This removes the card and its logged meet times.
-      </p>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('deleteCardModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
-        <button type="button" onclick="confirmDeleteCurrentCard()" class="px-4 py-2 text-sm font-semibold bg-red-600 hover:bg-red-700 text-white rounded-xl shadow-xs cursor-pointer">Yes, Delete Card</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: Edit Profile Name, Best Stroke & Tagline -->
+  <!-- MODAL 2: Edit Profile Name, Code, Best Stroke, Motto, Quote & Goals -->
   <div id="editProfileModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-[#1b3b54]">Edit Swimmer Details</h3>
+        <h3 class="text-lg font-bold text-[#1b3b54]">Edit Every Card Detail</h3>
         <button type="button" onclick="closeModal('editProfileModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <form onsubmit="handleUpdateProfile(event)" class="space-y-4">
+      <form onsubmit="handleUpdateProfile(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Swimmer Name *</label>
-          <input type="text" id="editSwimmerName" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
+          <input type="text" id="editSwimmerName" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">DSCOL Card Code *</label>
+          <input type="text" id="editSwimmerCode" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 font-mono text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Your Best Stroke *</label>
-          <select id="editSwimmerBestStroke" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#21445e]">
+          <select id="editSwimmerBestStroke" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#21445e]">
             <option value="Freestyle">Freestyle</option>
             <option value="Backstroke">Backstroke</option>
             <option value="Breaststroke">Breaststroke</option>
@@ -529,14 +524,26 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Motivational Motto</label>
-          <input type="text" id="editSwimmerTagline" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Header Motto / Tagline</label>
+          <input type="text" id="editSwimmerTagline" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Main Goal</label>
+          <input type="text" id="editSwimmerTopGoal" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Next Personal-Best Goal</label>
+          <input type="text" id="editSwimmerNextGoal" placeholder="e.g., Break 20.00s in 25m Freestyle" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Footer Quote</label>
+          <input type="text" id="editSwimmerFooterQuote" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
         </div>
         <div class="flex items-center justify-between pt-2">
-          <button type="button" id="deleteSwimmerBtn" onclick="deleteCurrentSwimmer()" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl cursor-pointer">Remove from Device</button>
+          <button type="button" id="deleteSwimmerBtn" onclick="deleteCurrentSwimmer()" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl cursor-pointer">Delete Card</button>
           <div class="flex gap-2">
             <button type="button" onclick="closeModal('editProfileModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
-            <button type="submit" class="px-5 py-2 text-sm font-semibold bg-[#21445e] hover:bg-[#163044] text-white rounded-xl shadow-sm cursor-pointer">Save Changes</button>
+            <button type="submit" class="px-5 py-2 text-sm font-semibold bg-[#21445e] hover:bg-[#163044] text-white rounded-xl shadow-sm cursor-pointer">Save All</button>
           </div>
         </div>
       </form>
@@ -1133,6 +1140,7 @@
       // Toggle edit-only buttons when viewing a read-only shared card
       document.getElementById("logMeetTopBtn")?.classList.toggle("hidden", !editable);
       document.getElementById("eventsTopBtn")?.classList.toggle("hidden", !editable);
+      document.getElementById("editCardTopBtn")?.classList.toggle("hidden", !editable);
       document.getElementById("shareCardTopBtn")?.classList.toggle("hidden", !editable);
       document.getElementById("deleteCardTopBtn")?.classList.toggle("hidden", !editable);
 
@@ -1145,6 +1153,11 @@
 
       const taglineEl = document.getElementById("displayTagline");
       if (taglineEl) taglineEl.textContent = swimmer.tagline || "Strong strokes. Steady progress. Keep going!";
+
+      const footerQuoteEl = document.getElementById("displayFooterQuote");
+      if (footerQuoteEl) {
+        footerQuoteEl.textContent = swimmer.footerQuote || "“Medals are bonuses. My real achievement is how much I have improved.”";
+      }
 
       // Sync the on-card Best Stroke dropdown and summary badge with the active swimmer's stroke
       const cardBestStrokeSelect = document.getElementById("cardBestStrokeSelect");
@@ -1639,20 +1652,53 @@
       openDeleteCardModal();
     };
 
+    window.openEditProfileModal = function() {
+      const swimmer = getCurrentSwimmer();
+      if (!swimmer || !canEditSwimmer(swimmer)) return;
+
+      document.getElementById("editSwimmerName").value = swimmer.name || "";
+      document.getElementById("editSwimmerCode").value = swimmer.code || swimmer.id || "";
+      document.getElementById("editSwimmerBestStroke").value = swimmer.bestStroke || "Freestyle";
+      document.getElementById("editSwimmerTagline").value = swimmer.tagline || "Strong strokes. Steady progress. Keep going!";
+      document.getElementById("editSwimmerTopGoal").value = swimmer.topGoal ?? "Beat my own personal best!";
+      document.getElementById("editSwimmerNextGoal").value = swimmer.nextGoal ?? "";
+      document.getElementById("editSwimmerFooterQuote").value = swimmer.footerQuote || "“Medals are bonuses. My real achievement is how much I have improved.”";
+      openModal("editProfileModal");
+    };
+
     window.handleUpdateProfile = function(e) {
       e.preventDefault();
       const swimmer = getCurrentSwimmer();
       if (!swimmer || !canEditSwimmer(swimmer)) return;
 
+      const oldId = swimmer.id;
       const newName = document.getElementById("editSwimmerName").value.trim().toUpperCase();
+      const rawCode = document.getElementById("editSwimmerCode").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
       if (newName) swimmer.name = newName;
       swimmer.bestStroke = document.getElementById("editSwimmerBestStroke").value || swimmer.bestStroke;
       swimmer.tagline = document.getElementById("editSwimmerTagline").value.trim() || swimmer.tagline;
+      swimmer.topGoal = document.getElementById("editSwimmerTopGoal").value.trim() || "Beat my own personal best!";
+      swimmer.nextGoal = document.getElementById("editSwimmerNextGoal").value.trim();
+      swimmer.footerQuote = document.getElementById("editSwimmerFooterQuote").value.trim() || "“Medals are bonuses. My real achievement is how much I have improved.”";
+
+      if (rawCode && rawCode !== oldId) {
+        if (appState.swimmers[rawCode] && rawCode !== oldId) {
+          showToast(`Code ${rawCode} is already in use`);
+          return;
+        }
+        delete appState.swimmers[oldId];
+        swimmer.id = rawCode;
+        swimmer.code = rawCode;
+        appState.swimmers[rawCode] = swimmer;
+        appState.activeSwimmerId = rawCode;
+        sessionAuth.ownedSwimmerIds = sessionAuth.ownedSwimmerIds.map(id => (id === oldId ? rawCode : id));
+      }
 
       saveState();
+      subscribeToSwimmerDoc(swimmer.id);
       closeModal("editProfileModal");
       renderApp();
-      showToast("Swimmer profile updated");
+      showToast("All card details saved");
     };
 
     // Log or Edit Swim Meet Modal Handlers
