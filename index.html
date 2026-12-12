@@ -1,2183 +1,344 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DSCOL Personal Swimming Progress Card</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    /* Base typography and soft slate background for readability */
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #1e293b;
-    }
-
-    /* Clean print styling so swimmers can export/print a crisp progress card */
-    @media print {
-      body {
-        background-color: #ffffff !important;
-        padding: 0 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-card {
-        box-shadow: none !important;
-        border: none !important;
-        margin: 0 !important;
-        padding: 12px !important;
-        max-width: 100% !important;
-      }
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-    }
-
-    /* Custom subtle scrollbar for horizontal table overflow on mobile */
-    .table-scroll::-webkit-scrollbar {
-      height: 6px;
-    }
-    .table-scroll::-webkit-scrollbar-track {
-      background: #f1f5f9;
-      border-radius: 4px;
-    }
-    .table-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-  </style>
+<!-- ... existing code ... -->
 </head>
 <body class="min-h-screen py-4 px-3 sm:py-8 sm:px-6">
 
-  <!-- Top Control Bar: Swimmer switcher, DSCOL code tools, meet logger, and print button (hidden when printing) -->
-  <header id="topControlBar" class="no-print max-w-4xl mx-auto mb-5 bg-[#1b3b54] text-white rounded-xl shadow-md p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-2.5">
-      <div class="flex items-center gap-2">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#285374] text-sky-200">
-          <!-- Swim wave icon -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M3 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M7 10l4-4 4 4" />
-          </svg>
-        </span>
-        <span class="font-bold text-sm sm:text-base tracking-tight">DSCOL Swim Tracker</span>
-      </div>
-
-      <div class="h-5 w-px bg-slate-600 hidden sm:block"></div>
-
-      <!-- Role Badge & Swimmer Selector (Admin sees all swimmers; Swimmer sees only their own + permitted shared cards) -->
-      <span id="roleBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-700 text-sky-200 border border-slate-500">
-        Swimmer Mode
-      </span>
-
-      <div id="swimmerSelectorWrapper" class="flex items-center gap-2">
-        <label for="swimmerSelect" class="text-xs text-slate-300 font-medium">Swimmer:</label>
-        <select id="swimmerSelect" class="bg-[#284f6e] text-white text-sm font-semibold rounded-lg px-3 py-1.5 border border-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer">
-        </select>
-      </div>
-
-      <button type="button" id="topNewCardBtn" onclick="openNewSwimmerModal()" class="text-xs sm:text-sm bg-[#284f6e] hover:bg-[#326186] text-sky-100 font-medium px-3 py-1.5 rounded-lg border border-slate-500 transition flex items-center gap-1 cursor-pointer">
-        <span>+ New Card</span>
-      </button>
-
-      <button type="button" onclick="openLoadCodeModal()" class="text-xs sm:text-sm bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Switch role or open a card with a Swimmer or Admin code">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-        </svg>
-        <span>Enter Code</span>
-      </button>
-    </div>
-
-    <!-- Right: Action Buttons -->
-    <div class="flex flex-wrap items-center gap-2">
-      <button type="button" id="logMeetTopBtn" onclick="openMeetModal()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-        <span>Log Swim Meet</span>
-      </button>
-
-      <button type="button" id="eventsTopBtn" onclick="openManageEventsModal()" class="text-xs sm:text-sm bg-[#284f6e] hover:bg-[#326186] text-slate-100 font-medium px-3 py-1.5 rounded-lg border border-slate-500 transition cursor-pointer">
-        Events
-      </button>
-
-      <button type="button" id="editCardTopBtn" onclick="openEditProfileModal()" class="text-xs sm:text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Edit swimmer name, code, motto, stroke, and goals">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-        </svg>
-        <span>Edit Card</span>
-      </button>
-
-      <button type="button" id="shareCardTopBtn" onclick="openShareCardModal()" class="text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-        </svg>
-        <span>Share Link</span>
-      </button>
-
-      <button type="button" onclick="window.print()" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-[#1b3b54] font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Print or Save as PDF">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-        </svg>
-        <span>Print Card</span>
-      </button>
-
-      <button type="button" id="deleteCardTopBtn" onclick="openDeleteCardModal()" class="text-xs sm:text-sm bg-red-600/90 hover:bg-red-600 text-white font-semibold px-3 py-1.5 rounded-lg shadow-xs transition cursor-pointer" title="Delete this swimmer card">
-        Delete Card
-      </button>
-
-      <button type="button" onclick="openEntryScreen()" class="text-xs sm:text-sm bg-[#284f6e] hover:bg-[#326186] text-sky-100 font-medium px-3 py-1.5 rounded-lg border border-slate-500 transition cursor-pointer">
-        Sign In / Out
-      </button>
-    </div>
-  </header>
-
-  <!-- Default Entry / Login & Sign Up Screen shown on load -->
-  <section id="entryScreen" class="no-print max-w-xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+  <!-- Default Entry / Login & Sign Up Screen shown on load (no sidebar/menu visible here) -->
+  <section id="entryScreen" class="no-print max-w-xl mx-auto my-4 sm:my-10 bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
     <div class="text-center mb-6">
-      <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#1b3b54] text-sky-200 mb-3">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M3 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M7 10l4-4 4 4" />
-        </svg>
-      </span>
-      <p class="text-[11px] font-bold tracking-widest text-slate-400 uppercase">DSCOL SWIM TRACKER</p>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-[#21445e] mt-1">Swimmer &amp; Manager Sign In</h1>
-      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-        Swimmers can only view their own card (unless given a personalized share link). Coaches/Managers with an <span class="font-mono font-semibold text-[#21445e]">Admin Code</span> can view all swimmer cards.
-      </p>
-    </div>
-
-    <!-- Role Selector Tabs -->
-    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
-      <button type="button" id="roleTabSwimmer" onclick="setEntryRole('swimmer')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#21445e] shadow-xs transition cursor-pointer">
-        Swimmer Code / Sign Up
-      </button>
-      <button type="button" id="roleTabAdmin" onclick="setEntryRole('admin')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition cursor-pointer">
-        Admin / Manager Code
-      </button>
-    </div>
-
-    <form onsubmit="handleQuickEntry(event)" class="space-y-4">
-      <div>
-        <label id="entryInputLabel" for="entryNameOrCodeInput" class="block text-xs font-bold uppercase text-slate-700 mb-1.5">
-          Your Name or Personal Swimmer Code
-        </label>
-        <input
-          type="text"
-          id="entryNameOrCodeInput"
-          required
-          placeholder="e.g., ZEDRICK or DSCOL-ZEDRICK-2026"
-          class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm sm:text-base font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]"
-        />
-        <p id="entryCodePreviewText" class="text-[11px] text-slate-500 mt-1.5">
-          New swimmer sign-up code: <span id="entryGeneratedCodeSpan" class="font-mono font-bold text-[#21445e]">DSCOL-SWIMMER-2026</span>
-        </p>
-      </div>
-
-      <div id="entryStrokeWrapper">
-        <label for="entryBestStrokeSelect" class="block text-xs font-bold uppercase text-slate-700 mb-1.5">
-          Best Stroke (For New Card)
-        </label>
-        <select
-          id="entryBestStrokeSelect"
-          class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#21445e]"
-        >
-          <option value="Freestyle">Freestyle</option>
-          <option value="Backstroke">Backstroke</option>
-          <option value="Breaststroke">Breaststroke</option>
-          <option value="Butterfly">Butterfly</option>
-        </select>
-      </div>
-
-      <div id="entryButtonsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-        <button
-          type="submit"
-          id="entrySubmitBtn"
-          class="w-full py-3 px-4 rounded-xl bg-[#21445e] hover:bg-[#163044] text-white font-bold text-sm shadow-sm transition cursor-pointer"
-        >
-          Sign In to My Card
-        </button>
-        <button
-          type="button"
-          id="entryNewCardBtn"
-          onclick="createNewCardFromEntry()"
-          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm transition cursor-pointer"
-        >
-          + New Card
-        </button>
-      </div>
-    </form>
-
-    <div class="mt-6 pt-5 border-t border-slate-200 space-y-2 text-xs text-slate-500">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="font-semibold text-slate-600">Swimmer codes:</span>
-        <button type="button" onclick="quickOpenDemo('DSCOL-ZEDRICK-2026', 'swimmer')" class="font-mono bg-slate-100 hover:bg-sky-50 text-[#21445e] px-2 py-1 rounded-md border border-slate-200 cursor-pointer">
-          DSCOL-ZEDRICK-2026
-        </button>
-        <button type="button" onclick="quickOpenDemo('DSCOL-ZHAIRA-2026', 'swimmer')" class="font-mono bg-slate-100 hover:bg-sky-50 text-[#21445e] px-2 py-1 rounded-md border border-slate-200 cursor-pointer">
-          DSCOL-ZHAIRA-2026
-        </button>
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="font-semibold text-amber-700">Admin/Manager code:</span>
-          <button type="button" onclick="quickOpenDemo('DSCOL-ADMIN-2026', 'admin')" class="font-mono bg-amber-50 hover:bg-amber-100 text-amber-900 px-2 py-1 rounded-md border border-amber-200 cursor-pointer">
-            DSCOL-ADMIN-2026
-          </button>
-        </div>
-      </div>
+<!-- ... existing code ... -->
     </div>
   </section>
 
-  <!-- Main Progress Card Sheet (Matches Reference Layout) -->
-  <main id="progressCardMain" class="print-card hidden max-w-4xl mx-auto bg-white rounded-xl shadow-lg border border-slate-200 px-5 py-7 sm:px-10 sm:py-9">
-    <!-- Read-Only Shared Banner (Shown when viewing someone else's card via a personalized share link) -->
-    <div id="sharedViewBanner" class="no-print hidden mb-5 bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-900">
-      <div>
-        <span class="font-bold">Shared View Permission Active:</span> You are viewing <span id="sharedOwnerName" class="font-bold">SWIMMER</span>'s progress card via their personalized link (read-only).
-      </div>
-      <button type="button" onclick="openEntryScreen()" class="font-semibold text-indigo-700 hover:underline cursor-pointer">
-        Switch to My Own Card →
-      </button>
-    </div>
+  <!-- Authenticated Card Workspace: Left-Hand Sidebar + Main Progress Card Sheet (hidden until signed in / card created) -->
+  <div id="cardWorkspace" class="hidden max-w-6xl mx-auto flex flex-col lg:flex-row items-start gap-5">
 
-    <!-- Top Swimmer Identity, Best Stroke Selector, Team Code & Quick Stats Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
-      <div class="flex-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <input
-            id="displaySwimmerName"
-            type="text"
-            onchange="updateInlineProfileField('name', this.value)"
-            title="Click to edit swimmer name"
-            class="text-2xl sm:text-3xl font-extrabold text-[#21445e] tracking-tight uppercase bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#21445e] focus:outline-none px-1 -ml-1 max-w-[240px]"
-          />
-          <input
-            id="displayTeamCode"
-            type="text"
-            onchange="updateInlineProfileField('code', this.value)"
-            title="Click to edit DSCOL card code"
-            class="font-mono text-xs font-bold bg-[#e5eff6] text-[#21445e] px-2.5 py-1 rounded-md border border-[#c8dce9] uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e] max-w-[195px]"
-          />
-          <span id="cloudSyncBadge" class="no-print inline-flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-600 px-2.5 py-1 rounded-full text-[11px] font-medium">
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-            <span id="cloudSyncText">Local Mode</span>
+    <!-- Left-Hand Navigation Sidebar (stacked cleanly on mobile, sticky left column on desktop, hidden when printing) -->
+    <aside id="leftSidebar" class="no-print w-full lg:w-64 shrink-0 lg:sticky lg:top-6 bg-[#1b3b54] text-white rounded-2xl shadow-md p-4 flex flex-col gap-4">
+      <!-- Brand Header & Active Code Badge -->
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-600/80">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#285374] text-sky-200 shrink-0">
+            <!-- Swim wave icon -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M3 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M7 10l4-4 4 4" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div class="font-bold text-sm tracking-tight leading-tight">DSCOL Swim Tracker</div>
+            <div id="sidebarActiveCodeBadge" class="mt-0.5 text-[10px] font-mono text-sky-200/90 truncate" title="Active Session Code">
+              DSCOL-ZEDRICK-2026
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segmented Role Toggle Pill (Swimmer vs Manager Mode) + Inline Code Unlock Box -->
+      <div class="bg-[#132b3e] p-2 rounded-xl border border-slate-600/80 space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Access Mode</span>
+          <span id="roleBadge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-700 text-sky-200">
+            Swimmer
           </span>
         </div>
 
-        <input
-          id="displayTagline"
-          type="text"
-          onchange="updateInlineProfileField('tagline', this.value)"
-          title="Click to edit motto / tagline"
-          class="w-full text-xs sm:text-sm text-slate-600 mt-1.5 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#21445e] focus:outline-none px-1 -ml-1"
-        />
-
-        <!-- On-card Best Stroke selector & top goal -->
-        <div class="mt-3 flex flex-wrap items-center gap-3 text-xs">
-          <label for="cardBestStrokeSelect" class="font-bold uppercase text-slate-500">
-            Best Stroke:
-            <select
-              id="cardBestStrokeSelect"
-              onchange="updateCardBestStroke(this.value)"
-              class="ml-1.5 bg-slate-50 border border-slate-300 text-[#21445e] font-semibold rounded-lg px-2.5 py-1 normal-case focus:outline-none focus:ring-2 focus:ring-[#21445e] cursor-pointer"
-            >
-              <option value="Freestyle">Freestyle</option>
-              <option value="Backstroke">Backstroke</option>
-              <option value="Breaststroke">Breaststroke</option>
-              <option value="Butterfly">Butterfly</option>
-            </select>
-          </label>
-
-          <div class="flex items-center gap-1.5 text-slate-600">
-            <span class="font-bold uppercase text-slate-500">Goal:</span>
-            <input
-              id="topGoalInput"
-              type="text"
-              onchange="updateTopGoal(this.value)"
-              aria-label="My personal swimming goal"
-              class="bg-transparent border-b border-transparent hover:border-slate-400 focus:border-[#21445e] focus:outline-none text-slate-600 font-medium text-center sm:text-left px-1 py-0.5 min-w-[180px]"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Summary Stat Pills -->
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="bg-[#f8fbfd] border border-[#d6e4ee] rounded-xl px-3.5 py-2.5 text-center min-w-[105px]">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Events Faster</div>
-          <div id="statFasterRatio" class="text-lg font-extrabold text-[#276e47] mt-0.5 tabular-nums">0/0</div>
-        </div>
-        <div class="bg-[#f8fbfd] border border-[#d6e4ee] rounded-xl px-3.5 py-2.5 text-center min-w-[115px]">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Biggest Drop</div>
-          <div id="statLargestDrop" class="text-lg font-extrabold text-[#21445e] mt-0.5 tabular-nums">0.00 sec</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SECTION 1: MY RACE TIMES -->
-    <section class="mb-7">
-      <div class="flex items-center justify-between mb-2.5">
-        <h2 class="text-base sm:text-lg font-extrabold tracking-wide text-[#21445e] uppercase">
-          MY RACE TIMES
-        </h2>
-        <span class="no-print text-[11px] text-slate-400 hidden sm:inline">
-          Tip: Click any time cell or meet header to edit
-        </span>
-      </div>
-
-      <div class="table-scroll overflow-x-auto border border-[#cbd5e1] rounded-md">
-        <table class="w-full border-collapse text-xs sm:text-sm">
-          <thead id="raceTableHead" class="bg-[#21445e] text-white">
-            <!-- Populated dynamically -->
-          </thead>
-          <tbody id="raceTableBody" class="divide-y divide-[#cbd5e1] [&>tr:nth-child(even)]:bg-[#f8fafc] [&>tr:nth-child(odd)]:bg-white [&>tr>td:not(:last-child)]:border-r [&>tr>td:not(:last-child)]:border-[#cbd5e1]">
-            <!-- Populated dynamically -->
-          </tbody>
-        </table>
-      </div>
-
-      <p class="text-[11px] sm:text-xs text-slate-500 mt-2 leading-relaxed">
-        A dash means no time was recorded. “Faster” means the newer time is lower; “slower” means the newer time is higher. Comparisons are made only when the same event has an earlier recorded time. All race times are shown as supplied.
-      </p>
-    </section>
-
-    <!-- SECTION 2: MY IMPROVEMENT TRACKER -->
-    <section class="mb-7">
-      <h2 class="text-base sm:text-lg font-extrabold tracking-wide text-[#21445e] uppercase mb-3">
-        MY IMPROVEMENT TRACKER
-      </h2>
-
-      <div id="improvementChartContainer" class="space-y-3 py-1">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-
-    <!-- SECTION 3: TARGETED AREAS FOR IMPROVEMENT -->
-    <section class="mb-7 bg-[#f8fbfd] border border-[#d6e4ee] rounded-lg p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#21445e] text-white text-xs font-bold">!</span>
-          <h2 class="text-sm sm:text-base font-extrabold tracking-wide text-[#21445e] uppercase">
-            TARGETED AREAS FOR IMPROVEMENT
-          </h2>
-        </div>
-        <span id="focusStrokeSummaryBadge" class="text-xs font-semibold text-[#21445e] bg-[#e5eff6] px-2.5 py-1 rounded-md">
-          Best Stroke: Backstroke
-        </span>
-      </div>
-
-      <div id="targetedImprovementContainer" class="space-y-3 text-xs sm:text-sm text-slate-700">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-
-      <!-- Footer Quote & Next Personal-Best Goal -->
-    <footer class="pt-2">
-      <input
-        id="displayFooterQuote"
-        type="text"
-        onchange="updateInlineProfileField('footerQuote', this.value)"
-        title="Click to edit footer quote"
-        class="w-full text-center text-xs sm:text-sm font-medium text-slate-600 mb-5 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#21445e] focus:outline-none px-2 py-0.5"
-      />
-
-      <div class="bg-[#e8eff4] border border-[#cbd5e1] rounded-md px-4 py-3 text-xs sm:text-sm text-[#1e293b] flex items-center gap-2">
-        <span class="font-bold whitespace-nowrap">My Next Personal-Best Goal:</span>
-        <input
-          id="nextGoalInput"
-          type="text"
-          onchange="updateNextGoal(this.value)"
-          placeholder="Click to write your next target time or stroke goal..."
-          class="w-full bg-transparent border-b border-transparent hover:border-slate-400 focus:border-[#21445e] focus:outline-none text-slate-700 px-1 py-0.5"
-        />
-      </div>
-    </footer>
-  </main>
-
-  <!-- MODAL 1: Add New Swimmer Profile -->
-  <div id="newSwimmerModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-[#1b3b54]">Create Swimmer Progress Card</h3>
-        <button type="button" onclick="closeModal('newSwimmerModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form onsubmit="handleCreateSwimmer(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Swimmer Name *</label>
-          <input type="text" id="newSwimmerName" required oninput="updateGeneratedCodePreview(this.value)" placeholder="e.g., MARCO" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div class="bg-[#f0f7fc] border border-[#c8dce9] rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <div class="text-[11px] font-bold uppercase text-slate-500">Generated DSCOL Team Code</div>
-            <div id="generatedCodePreview" class="font-mono text-sm font-extrabold text-[#21445e] mt-0.5">DSCOL-SWIMMER-2026</div>
-          </div>
-          <span class="text-[11px] text-slate-500 max-w-[140px] text-right">Use this code to open your card anytime</span>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Your Best Stroke *</label>
-          <select id="newSwimmerBestStroke" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#21445e]">
-            <option value="Freestyle">Freestyle</option>
-            <option value="Backstroke">Backstroke</option>
-            <option value="Breaststroke">Breaststroke</option>
-            <option value="Butterfly">Butterfly</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Personal Motto / Tagline</label>
-          <input type="text" id="newSwimmerTagline" value="Strong strokes. Steady progress. Keep going!" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('newSwimmerModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-[#21445e] hover:bg-[#163044] text-white rounded-xl shadow-sm cursor-pointer">Create Card</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 1B: Load Swimmer or Admin by DSCOL Team Code -->
-  <div id="loadCodeModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-[#1b3b54]">Enter Swimmer or Admin Code</h3>
-        <button type="button" onclick="closeModal('loadCodeModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <p class="text-xs text-slate-500 mb-4">Enter a personal swimmer code (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-[#21445e]">DSCOL-ZEDRICK-2026</code>) or an Admin/Manager code (<code class="bg-amber-50 px-1.5 py-0.5 rounded font-mono text-amber-800">DSCOL-ADMIN-2026</code>) to unlock all cards.</p>
-      <form onsubmit="handleLoadByCode(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">DSCOL Swimmer or Admin Code *</label>
-          <input type="text" id="lookupCodeInput" required placeholder="DSCOL-NAME-1234" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-center font-mono text-base font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-          <p id="lookupCodeError" class="hidden text-xs text-red-600 font-medium mt-1.5"></p>
-        </div>
-
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-          <div class="text-[11px] font-bold uppercase text-slate-500 mb-1.5">Quick Access Codes</div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="fillDemoCode('DSCOL-ZEDRICK-2026')" class="text-xs font-mono bg-white hover:bg-sky-50 text-[#21445e] border border-slate-300 px-2.5 py-1 rounded-lg cursor-pointer">DSCOL-ZEDRICK-2026</button>
-            <button type="button" onclick="fillDemoCode('DSCOL-ZHAIRA-2026')" class="text-xs font-mono bg-white hover:bg-sky-50 text-[#21445e] border border-slate-300 px-2.5 py-1 rounded-lg cursor-pointer">DSCOL-ZHAIRA-2026</button>
-            <button type="button" onclick="fillDemoCode('DSCOL-ADMIN-2026')" class="text-xs font-mono bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg cursor-pointer">DSCOL-ADMIN-2026</button>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('loadCodeModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
-          <button type="submit" id="lookupCodeSubmitBtn" class="px-5 py-2 text-sm font-semibold bg-[#21445e] hover:bg-[#163044] text-white rounded-xl shadow-sm cursor-pointer">Verify &amp; Open</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 1C: Personalized Share Link & Permission Control -->
-  <div id="shareCardModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-[#1b3b54]">Personalized Card Share Link</h3>
-        <button type="button" onclick="closeModal('shareCardModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <p class="text-xs text-slate-500 mb-4">
-        Other swimmers cannot see your times unless you enable sharing and send them your personalized link below.
-      </p>
-
-      <div class="space-y-4">
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-          <div>
-            <div class="text-xs font-bold text-slate-800">Allow Personalized Link Viewing</div>
-            <div class="text-[11px] text-slate-500">Anyone with your unique link can view (read-only)</div>
-          </div>
-          <input type="checkbox" id="sharePermissionToggle" onchange="toggleSharePermission(this.checked)" class="w-4 h-4 accent-[#21445e] cursor-pointer" />
-        </div>
-
-        <div id="shareLinkBoxWrapper">
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Your Personalized Swim Card Link</label>
-          <div class="flex gap-2">
-            <input type="text" id="personalizedShareUrlInput" readonly class="flex-1 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 focus:outline-none" />
-            <button type="button" onclick="copyShareLink()" class="px-3.5 py-2 rounded-xl bg-[#21445e] hover:bg-[#163044] text-white text-xs font-bold cursor-pointer">
-              Copy
-            </button>
-          </div>
-          <div class="mt-2 flex justify-between items-center">
-            <span class="text-[11px] text-slate-400">Want to revoke an old link?</span>
-            <button type="button" onclick="regenerateShareToken()" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
-              Generate New Link Token
-            </button>
-          </div>
-        </div>
-
-        <div class="flex justify-end pt-2">
-          <button type="button" onclick="closeModal('shareCardModal')" class="px-5 py-2 text-sm font-semibold bg-slate-800 text-white rounded-xl cursor-pointer">Done</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 1D: Confirm Delete Swimmer Card -->
-  <div id="deleteCardModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-      <h3 class="text-lg font-bold text-red-700 mb-2">Delete Swimmer Card?</h3>
-      <p class="text-xs sm:text-sm text-slate-600 mb-4">
-        Are you sure you want to permanently delete <span id="deleteTargetName" class="font-bold text-slate-900">SWIMMER</span> (<span id="deleteTargetCode" class="font-mono font-semibold">DSCOL-...</span>)? This cannot be undone.
-      </p>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('deleteCardModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
-        <button type="button" onclick="confirmDeleteCurrentCard()" class="px-4 py-2 text-sm font-semibold bg-red-600 hover:bg-red-700 text-white rounded-xl cursor-pointer">Yes, Delete Card</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: Edit Profile Name, Code, Best Stroke, Motto, Quote & Goals -->
-  <div id="editProfileModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-[#1b3b54]">Edit Every Card Detail</h3>
-        <button type="button" onclick="closeModal('editProfileModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form onsubmit="handleUpdateProfile(event)" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Swimmer Name *</label>
-          <input type="text" id="editSwimmerName" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">DSCOL Card Code *</label>
-          <input type="text" id="editSwimmerCode" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 font-mono text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Your Best Stroke *</label>
-          <select id="editSwimmerBestStroke" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#21445e]">
-            <option value="Freestyle">Freestyle</option>
-            <option value="Backstroke">Backstroke</option>
-            <option value="Breaststroke">Breaststroke</option>
-            <option value="Butterfly">Butterfly</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Header Motto / Tagline</label>
-          <input type="text" id="editSwimmerTagline" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Main Goal</label>
-          <input type="text" id="editSwimmerTopGoal" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Next Personal-Best Goal</label>
-          <input type="text" id="editSwimmerNextGoal" placeholder="e.g., Break 20.00s in 25m Freestyle" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Footer Quote</label>
-          <input type="text" id="editSwimmerFooterQuote" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div class="flex items-center justify-between pt-2">
-          <button type="button" id="deleteSwimmerBtn" onclick="deleteCurrentSwimmer()" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl cursor-pointer">Delete Card</button>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeModal('editProfileModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
-            <button type="submit" class="px-5 py-2 text-sm font-semibold bg-[#21445e] hover:bg-[#163044] text-white rounded-xl shadow-sm cursor-pointer">Save All</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 3: Log or Edit Swim Meet -->
-  <div id="meetModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-        <div>
-          <h3 id="meetModalTitle" class="text-lg font-bold text-[#1b3b54]">Log Latest Swim Meet</h3>
-          <p class="text-xs text-slate-500">Leave events blank if you didn’t swim them at this meet.</p>
-        </div>
-        <button type="button" onclick="closeModal('meetModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <form onsubmit="handleSaveMeet(event)" class="flex flex-col flex-1 overflow-hidden">
-        <div class="p-6 overflow-y-auto space-y-4">
-          <input type="hidden" id="editingMeetId" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Meet Name *</label>
-              <input type="text" id="meetNameInput" required placeholder="e.g., Regional Finals" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Meet Date *</label>
-              <input type="text" id="meetDateInput" required placeholder="e.g., DEC 14" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-            </div>
-          </div>
-
-          <div class="pt-1">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase text-slate-700">Event Times (e.g. 22.64 or 1:56.44)</span>
-            </div>
-            <div id="meetEventInputsContainer" class="space-y-2">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-        </div>
-
-        <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex items-center justify-between">
-          <button type="button" id="deleteMeetBtn" onclick="handleDeleteMeet()" class="hidden px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 rounded-xl cursor-pointer">
-            Delete Meet
+        <!-- Two-Button Segmented Pill -->
+        <div class="grid grid-cols-2 gap-1 bg-[#0e2130] p-1 rounded-lg">
+          <button
+            type="button"
+            id="sidebarSwimmerModeBtn"
+            onclick="switchSidebarRole('swimmer')"
+            class="py-1.5 px-2 rounded-md text-xs font-bold transition cursor-pointer bg-sky-500 text-slate-950 shadow-xs"
+          >
+            Swimmer
           </button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="closeModal('meetModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200/70 rounded-xl cursor-pointer">Cancel</button>
-            <button type="submit" class="px-5 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm cursor-pointer">Save Meet Times</button>
+          <button
+            type="button"
+            id="sidebarManagerModeBtn"
+            onclick="switchSidebarRole('admin')"
+            class="py-1.5 px-2 rounded-md text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white"
+          >
+            Manager
+          </button>
+        </div>
+
+        <!-- Inline Code Prompt (Expands cleanly when unlocking Manager Mode or entering a personal Swimmer Code) -->
+        <form id="sidebarRoleCodeBox" onsubmit="submitSidebarRoleCode(event)" class="hidden pt-1 space-y-1.5">
+          <label id="sidebarRoleCodeLabel" for="sidebarRoleCodeInput" class="block text-[10px] font-semibold text-amber-200">
+            Enter Manager / Coach Code:
+          </label>
+          <div class="flex items-center gap-1.5">
+            <input
+              id="sidebarRoleCodeInput"
+              type="text"
+              placeholder="DSCOL-ADMIN-2026"
+              class="w-full min-w-0 bg-[#1b3b54] text-white placeholder-slate-400 text-xs font-mono uppercase px-2.5 py-1.5 rounded-lg border border-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+            <button
+              type="submit"
+              class="shrink-0 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+            >
+              Go
+            </button>
+            <button
+              type="button"
+              onclick="closeSidebarRoleCodeBox()"
+              class="shrink-0 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs px-2 py-1.5 rounded-lg transition cursor-pointer"
+              title="Cancel"
+            >
+              ✕
+            </button>
           </div>
-        </div>
-      </form>
-    </div>
-  </div>
+          <p id="sidebarRoleCodeHint" class="text-[10px] text-slate-400 leading-tight">
+            Admin codes: <span class="font-mono text-slate-200">DSCOL-ADMIN-2026</span>
+          </p>
+        </form>
+      </div>
 
-  <!-- MODAL 4: Quick Single Cell Time Editor -->
-  <div id="cellEditModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-      <h3 id="cellEditTitle" class="text-base font-bold text-[#1b3b54]">Edit Race Time</h3>
-      <p id="cellEditSubtitle" class="text-xs text-slate-500 mt-0.5 mb-4"></p>
-      <form onsubmit="handleSaveCellTime(event)" class="space-y-4">
-        <input type="hidden" id="cellMeetId" />
-        <input type="hidden" id="cellEventName" />
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Recorded Time (leave blank for —)</label>
-          <input type="text" id="cellTimeInput" placeholder="e.g., 21.77 or 1:40.52" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-        </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('cellEditModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
-          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-[#21445e] hover:bg-[#163044] text-white rounded-xl cursor-pointer">Update Time</button>
-        </div>
-      </form>
-    </div>
-  </div>
+      <!-- Swimmer Selector (Admin sees all swimmers; Swimmer sees only their own + permitted shared cards) -->
+      <div id="swimmerSelectorWrapper" class="space-y-1">
+        <label for="swimmerSelect" class="block text-[11px] uppercase tracking-wider text-slate-300 font-bold">Active Swimmer Card</label>
+        <select id="swimmerSelect" class="w-full bg-[#284f6e] text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 border border-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer">
+        </select>
+      </div>
 
-  <!-- MODAL 5: Manage Swim Events List -->
-  <div id="manageEventsModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-        <h3 class="text-lg font-bold text-[#1b3b54]">Manage Swim Events</h3>
-        <button type="button" onclick="closeModal('manageEventsModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      <!-- Primary Card Actions -->
+      <div class="space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Card &amp; Meet Actions</div>
+        <button type="button" id="logMeetTopBtn" onclick="openMeetModal()" class="w-full text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-2.5 rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>+ Log Swim Meet</span>
+        </button>
+
+        <button type="button" id="editCardTopBtn" onclick="openEditProfileModal()" class="w-full text-xs sm:text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer" title="Edit swimmer name, code, motto, stroke, and goals">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          <span>Edit Card</span>
+        </button>
+
+        <button type="button" id="eventsTopBtn" onclick="openManageEventsModal()" class="w-full text-xs sm:text-sm bg-[#284f6e] hover:bg-[#326186] text-slate-100 font-medium px-3.5 py-2 rounded-xl border border-slate-500 transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>Events</span>
+        </button>
+
+        <button type="button" id="shareCardTopBtn" onclick="openShareCardModal()" class="w-full text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <span>Share Link</span>
+        </button>
+
+        <button type="button" onclick="window.print()" class="w-full text-xs sm:text-sm bg-white hover:bg-slate-100 text-[#1b3b54] font-semibold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer" title="Print or Save as PDF">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Print Card</span>
         </button>
       </div>
 
-      <div class="p-6 overflow-y-auto space-y-4">
-        <form onsubmit="handleAddEvent(event)" class="flex gap-2">
-          <input type="text" id="newEventNameInput" required placeholder="e.g., 200m IM or 50m Butterfly" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#21445e]" />
-          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-[#21445e] hover:bg-[#163044] text-white rounded-xl cursor-pointer">Add</button>
-        </form>
+      <!-- Account & Card Management -->
+      <div class="pt-3 border-t border-slate-600/80 space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Cards &amp; Access</div>
+        <button type="button" id="topNewCardBtn" onclick="openNewSwimmerModal()" class="w-full text-xs sm:text-sm bg-[#284f6e] hover:bg-[#326186] text-sky-100 font-medium px-3.5 py-2 rounded-xl border border-slate-500 transition flex items-center gap-2 cursor-pointer">
+          <span>+ New Card</span>
+        </button>
 
-        <div id="eventsListContainer" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
-          <!-- Populated dynamically -->
-        </div>
+        <button type="button" onclick="openLoadCodeModal()" class="w-full text-xs sm:text-sm bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer" title="Switch role or open a card with a Swimmer or Admin code">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span>Enter Code</span>
+        </button>
+
+        <button type="button" id="deleteCardTopBtn" onclick="openDeleteCardModal()" class="w-full text-xs sm:text-sm bg-red-600/90 hover:bg-red-600 text-white font-semibold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer" title="Delete this swimmer card">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Delete Card</span>
+        </button>
+
+        <button type="button" onclick="openEntryScreen()" class="w-full text-xs sm:text-sm bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-medium px-3.5 py-2 rounded-xl border border-slate-600 transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sign In / Out</span>
+        </button>
       </div>
-
-      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-end">
-        <button type="button" onclick="closeModal('manageEventsModal')" class="px-5 py-2 text-sm font-semibold bg-[#21445e] text-white rounded-xl cursor-pointer">Done</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toastBanner" class="no-print fixed bottom-5 right-5 z-50 hidden bg-[#1b3b54] text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-600 transition-opacity">
-    Saved!
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // Firebase setup for cross-device DSCOL Team Code syncing
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let activeUnsubscribe = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-
-    async function initCloudSync() {
-      try {
-        if (typeof __firebase_config === 'undefined') {
-          updateSyncBadge("Offline Mode", false);
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, async (user) => {
-          currentUser = user;
-          if (user) {
-            updateSyncBadge("Cloud Synced", true);
-            await ensureDemoProfilesInCloud();
-            subscribeToSwimmerDoc(getCurrentSwimmer().code);
-          }
-        });
-      } catch (err) {
-        console.error("Cloud sync initialization skipped:", err);
-        updateSyncBadge("Local Mode", false);
-      }
-    }
-
-    function updateSyncBadge(text, isOnline) {
-      const badge = document.getElementById("cloudSyncBadge");
-      const label = document.getElementById("cloudSyncText");
-      if (!badge || !label) return;
-      label.textContent = text;
-      if (isOnline) {
-        badge.className = "no-print inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-full text-[11px] font-medium";
-        badge.querySelector("span").className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
-      } else {
-        badge.className = "no-print inline-flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-600 px-2.5 py-1 rounded-full text-[11px] font-medium";
-        badge.querySelector("span").className = "w-1.5 h-1.5 rounded-full bg-slate-400";
-      }
-    }
-
-    async function ensureDemoProfilesInCloud() {
-      if (!db || !currentUser) return;
-      for (const code of ["DSCOL-ZEDRICK-2026", "DSCOL-ZHAIRA-2026"]) {
-        try {
-          const ref = doc(db, "artifacts", appId, "public", "data", "dscol_swimmers", code);
-          const snap = await getDoc(ref);
-          if (!snap.exists() && SEED_DATA.swimmers[code]) {
-            await setDoc(ref, SEED_DATA.swimmers[code]);
-          }
-        } catch (e) {
-          console.error("Error seeding demo profile:", e);
-        }
-      }
-    }
-
-    function subscribeToSwimmerDoc(code) {
-      if (!db || !currentUser || !code) return;
-      if (activeUnsubscribe) {
-        activeUnsubscribe();
-        activeUnsubscribe = null;
-      }
-
-      const ref = doc(db, "artifacts", appId, "public", "data", "dscol_swimmers", code);
-      activeUnsubscribe = onSnapshot(ref, (snap) => {
-        if (snap.exists()) {
-          const cloudData = snap.data();
-          appState.swimmers[code] = cloudData;
-          if (appState.activeSwimmerId === code) {
-            renderApp();
-          }
-        }
-      }, (err) => {
-        console.error("Firestore snapshot error:", err);
-      });
-    }
-
-    async function pushSwimmerToCloud(swimmer) {
-      if (!db || !currentUser || !swimmer || !swimmer.code) return;
-      try {
-        updateSyncBadge("Saving...", true);
-        const ref = doc(db, "artifacts", appId, "public", "data", "dscol_swimmers", swimmer.code);
-        await setDoc(ref, swimmer);
-        updateSyncBadge("Cloud Synced", true);
-      } catch (e) {
-        console.error("Failed to sync swimmer to cloud:", e);
-        updateSyncBadge("Sync Error", false);
-      }
-    }
-
-    // Default list of swim events matching the reference images
-    const DEFAULT_EVENTS = [
-      "25m Butterfly",
-      "25m Backstroke",
-      "25m Breaststroke",
-      "25m Freestyle",
-      "50m Butterfly",
-      "50m Backstroke",
-      "50m Breaststroke",
-      "50m Freestyle",
-      "100m Breaststroke",
-      "100m Freestyle"
-    ];
-
-    // Tailored swim coaching advice by stroke
-    const STROKE_TIPS = {
-      Butterfly: {
-        strength: "Your explosive dolphin kick and rhythm in Butterfly are huge assets—carry that core engagement into your underwater breakouts on every wall.",
-        focus: "Focus on rhythmic two-beat kicks per arm cycle, keeping your chin low on breaths, and maintaining smooth recovery so your shoulders stay relaxed in the final 15m."
-      },
-      Backstroke: {
-        strength: "Your Backstroke body rotation and tempo give you great propulsion—use that same steady hip drive to power your other strokes.",
-        focus: "Focus on steady shoulder rotation, keeping your head still with eyes straight up, and hitting sharp streamline dolphin kicks off each turn."
-      },
-      Breaststroke: {
-        strength: "Your Breaststroke timing and glide efficiency show strong water feel—bring that same patience and streamline discipline to your turns.",
-        focus: "Focus on shooting your hands forward quickly into a tight streamline glide after each breath, and keep your knees hip-width apart for a snappy whip kick."
-      },
-      Freestyle: {
-        strength: "Your Freestyle endurance and pacing form a great foundation—transfer that relaxed breathing rhythm into longer 50m and 100m races.",
-        focus: "Focus on high-elbow catch mechanics, keeping one goggle in the water when breathing, and kicking steadily from the hips without bending your knees too much."
-      }
-    };
-
-    // Pre-seeded profiles matching the exact numbers from the uploaded reference photos
-    const SEED_DATA = {
-      activeSwimmerId: "DSCOL-ZEDRICK-2026",
-      swimmers: {
-        "DSCOL-ZEDRICK-2026": {
-          id: "DSCOL-ZEDRICK-2026",
-          code: "DSCOL-ZEDRICK-2026",
-          name: "ZEDRICK",
-          bestStroke: "Backstroke",
-          tagline: "Strong strokes. Steady progress. Keep going!",
-          topGoal: "Beat my own personal best!",
-          nextGoal: "",
-          events: [...DEFAULT_EVENTS],
-          meets: [
-            {
-              id: "m1",
-              name: "Novice Meet",
-              date: "JUL 25",
-              times: {
-                "25m Butterfly": "22.64",
-                "25m Backstroke": "25.40",
-                "25m Breaststroke": "21.46",
-                "25m Freestyle": "20.21",
-                "50m Freestyle": "41.43"
-              }
-            },
-            {
-              id: "m2",
-              name: "Town Meet",
-              date: "AUG 2",
-              times: {
-                "100m Breaststroke": "1:56.44"
-              }
-            },
-            {
-              id: "m3",
-              name: "Novice Championship",
-              date: "NOV 21–22",
-              times: {
-                "25m Butterfly": "23.17",
-                "25m Backstroke": "21.77",
-                "25m Breaststroke": "20.13",
-                "25m Freestyle": "18.48",
-                "50m Butterfly": "52.22",
-                "50m Backstroke": "48.61",
-                "50m Breaststroke": "46.65",
-                "100m Freestyle": "1:40.52"
-              }
-            }
-          ]
-        },
-        "DSCOL-ZHAIRA-2026": {
-          id: "DSCOL-ZHAIRA-2026",
-          code: "DSCOL-ZHAIRA-2026",
-          name: "ZHAIRA",
-          bestStroke: "Butterfly",
-          tagline: "Every second counts. Every improvement matters.",
-          topGoal: "Beat my own personal best!",
-          nextGoal: "",
-          events: [...DEFAULT_EVENTS],
-          meets: [
-            {
-              id: "zm1",
-              name: "Novice Meet",
-              date: "JUL 25",
-              times: {
-                "25m Butterfly": "32.46",
-                "25m Backstroke": "28.37",
-                "25m Breaststroke": "31.14",
-                "25m Freestyle": "28.30",
-                "50m Freestyle": "57.11"
-              }
-            },
-            {
-              id: "zm2",
-              name: "Town Meet",
-              date: "AUG 2",
-              times: {
-                "50m Backstroke": "1:05.25",
-                "100m Breaststroke": "2:27.75"
-              }
-            },
-            {
-              id: "zm3",
-              name: "Novice Championship",
-              date: "NOV 21–22",
-              times: {
-                "25m Butterfly": "25.04",
-                "25m Backstroke": "27.64",
-                "25m Breaststroke": "27.53",
-                "25m Freestyle": "23.72",
-                "50m Backstroke": "59.80",
-                "50m Breaststroke": "1:01.99",
-                "50m Freestyle": "52.07"
-              }
-            }
-          ]
-        }
-      }
-    };
-
-    const STORAGE_KEY = "dscol_swim_progress_v2";
-    const ADMIN_CODES = ["DSCOL-ADMIN-2026", "DSCOL-COACH-2026"];
-    let appState = loadState();
-    let pendingGeneratedDigits = "4821";
-    let entryRole = "swimmer"; // 'swimmer' | 'admin'
-
-    // Tracks current session permissions:
-    // role: 'swimmer' | 'admin'
-    // ownedSwimmerIds: array of swimmer codes created/unlocked by this swimmer
-    // permittedSharedIds: map of { [swimmerCode]: shareToken } unlocked via personalized links
-    let sessionAuth = {
-      role: "swimmer",
-      ownedSwimmerIds: [],
-      permittedSharedIds: {}
-    };
-
-    function generateShareToken() {
-      return Math.random().toString(36).substring(2, 10).toUpperCase();
-    }
-
-    function ensureSwimmerSharingFields(swimmer) {
-      if (!swimmer) return;
-      if (typeof swimmer.shareEnabled !== "boolean") {
-        swimmer.shareEnabled = true;
-      }
-      if (!swimmer.shareToken) {
-        swimmer.shareToken = generateShareToken();
-      }
-    }
-
-    function isAdminSession() {
-      return sessionAuth.role === "admin";
-    }
-
-    function canEditSwimmer(swimmer) {
-      if (!swimmer) return false;
-      if (isAdminSession()) return true;
-      return sessionAuth.ownedSwimmerIds.includes(swimmer.id);
-    }
-
-    function getAccessibleSwimmers() {
-      const all = Object.values(appState.swimmers);
-      if (isAdminSession()) return all;
-      return all.filter(s => {
-        ensureSwimmerSharingFields(s);
-        const isOwned = sessionAuth.ownedSwimmerIds.includes(s.id);
-        const hasValidShare = s.shareEnabled && sessionAuth.permittedSharedIds[s.id] === s.shareToken;
-        return isOwned || hasValidShare;
-      });
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.swimmers && Object.keys(parsed.swimmers).length > 0) {
-            return parsed;
-          }
-        }
-      } catch (e) {
-        console.error("Failed to load saved swim data:", e);
-      }
-      return JSON.parse(JSON.stringify(SEED_DATA));
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.error("Failed to save swim data:", e);
-      }
-      const activeSwimmer = getCurrentSwimmer();
-      if (activeSwimmer) {
-        pushSwimmerToCloud(activeSwimmer);
-      }
-    }
-
-    // Returns the active swimmer object currently selected on the card
-    function getCurrentSwimmer() {
-      const accessible = getAccessibleSwimmers();
-      const active = appState.swimmers[appState.activeSwimmerId];
-      if (active && accessible.some(s => s.id === active.id)) {
-        return active;
-      }
-      if (accessible.length > 0) {
-        return accessible[0];
-      }
-      return appState.swimmers[appState.activeSwimmerId] || Object.values(appState.swimmers)[0];
-    }
-
-    // Builds a DSCOL team code in the format DSCOL-NAME-XXXX
-    function generateTeamCode(name, customDigits = null) {
-      const clean = (name || "SWIMMER").toUpperCase().replace(/[^A-Z0-9]/g, "") || "SWIMMER";
-      const digits = customDigits || String(Math.floor(1000 + Math.random() * 9000));
-      return `DSCOL-${clean}-${digits}`;
-    }
-
-    // Parses swim time string ("22.64" or "1:56.44") into total seconds
-    function parseTimeToSeconds(timeStr) {
-      if (!timeStr || typeof timeStr !== "string") return null;
-      const cleaned = timeStr.trim();
-      if (!cleaned || cleaned === "-" || cleaned === "—") return null;
-
-      if (cleaned.includes(":")) {
-        const parts = cleaned.split(":");
-        if (parts.length !== 2) return null;
-        const mins = parseFloat(parts[0]);
-        const secs = parseFloat(parts[1]);
-        if (isNaN(mins) || isNaN(secs)) return null;
-        return mins * 60 + secs;
-      }
-
-      const val = parseFloat(cleaned);
-      return isNaN(val) ? null : val;
-    }
-
-    // Formats a numeric time difference in seconds cleanly (e.g. 3.63 -> "3.63 sec faster")
-    function formatDeltaLabel(diffSeconds) {
-      const absDiff = Math.abs(diffSeconds).toFixed(2);
-      if (diffSeconds > 0.004) {
-        return { text: `${absDiff} sec faster`, status: "faster", diff: diffSeconds };
-      } else if (diffSeconds < -0.004) {
-        return { text: `${absDiff} sec slower`, status: "slower", diff: diffSeconds };
-      } else {
-        return { text: `0.00 sec (same)`, status: "same", diff: 0 };
-      }
-    }
-
-    // Computes earliest vs latest recorded time comparison per event
-    function computeSwimmerComparisons(swimmer) {
-      const results = [];
-
-      swimmer.events.forEach(eventName => {
-        const recorded = [];
-        swimmer.meets.forEach((meet, idx) => {
-          const rawVal = meet.times ? meet.times[eventName] : "";
-          const seconds = parseTimeToSeconds(rawVal);
-          if (seconds !== null) {
-            recorded.push({
-              meetIndex: idx,
-              meetName: meet.name,
-              meetDate: meet.date,
-              raw: rawVal.trim(),
-              seconds
-            });
-          }
-        });
-
-        if (recorded.length >= 2) {
-          const earliest = recorded[0];
-          const latest = recorded[recorded.length - 1];
-          const diff = earliest.seconds - latest.seconds;
-          const formatted = formatDeltaLabel(diff);
-          results.push({
-            event: eventName,
-            hasComparison: true,
-            earliest,
-            latest,
-            diff,
-            label: formatted.text,
-            status: formatted.status
-          });
-        } else {
-          results.push({
-            event: eventName,
-            hasComparison: false,
-            earliest: recorded[0] || null,
-            latest: recorded[0] || null,
-            diff: 0,
-            label: "No earlier record",
-            status: "none"
-          });
-        }
-      });
-
-      return results;
-    }
-
-    // Identifies events where the swimmer slowed down or showed minimal drop
-    function detectFocusAreas(swimmer, comparisons) {
-      const focusEvents = [];
-      comparisons.forEach(c => {
-        if (!c.hasComparison) return;
-        if (c.status === "slower" || c.diff < 0.75) {
-          focusEvents.push(c);
-        }
-      });
-      return focusEvents;
-    }
-
-    // Renders the entire progress card UI
-    function renderApp() {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer) return;
-      ensureSwimmerSharingFields(swimmer);
-      appState.activeSwimmerId = swimmer.id;
-      if (!swimmer.code) {
-        swimmer.code = swimmer.id;
-      }
-      if (!swimmer.bestStroke) {
-        swimmer.bestStroke = "Freestyle";
-      }
-
-      const editable = canEditSwimmer(swimmer);
-      const accessibleSwimmers = getAccessibleSwimmers();
-
-      // Update Role Badge in top bar
+    </aside>
+      // Update Role Badge & Segmented Toggle Pill in left sidebar
       const roleBadge = document.getElementById("roleBadge");
+      const swimmerModeBtn = document.getElementById("sidebarSwimmerModeBtn");
+      const managerModeBtn = document.getElementById("sidebarManagerModeBtn");
+      const activeCodeBadge = document.getElementById("sidebarActiveCodeBadge");
+
+      if (activeCodeBadge) {
+        activeCodeBadge.textContent = isAdminSession()
+          ? (state.adminCodeUsed || "DSCOL-ADMIN-2026")
+          : (swimmer.teamCode || "DSCOL-SWIMMER");
+      }
+
       if (roleBadge) {
         if (isAdminSession()) {
-          roleBadge.textContent = "Admin / Manager";
-          roleBadge.className = "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/50";
+          roleBadge.textContent = "Manager";
+          roleBadge.className = "text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 border border-amber-400/40";
         } else {
-          roleBadge.textContent = "Swimmer Mode";
-          roleBadge.className = "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-700 text-sky-200 border border-slate-500";
+          roleBadge.textContent = "Swimmer";
+          roleBadge.className = "text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/30";
         }
       }
 
-      // Sync top bar swimmer dropdown (Admin sees everyone; Swimmer only sees own + permitted shared cards)
+      if (swimmerModeBtn && managerModeBtn) {
+        if (isAdminSession()) {
+          swimmerModeBtn.className = "py-1.5 px-2 rounded-md text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white";
+          managerModeBtn.className = "py-1.5 px-2 rounded-md text-xs font-bold transition cursor-pointer bg-amber-400 text-slate-950 shadow-xs";
+        } else {
+          swimmerModeBtn.className = "py-1.5 px-2 rounded-md text-xs font-bold transition cursor-pointer bg-sky-500 text-slate-950 shadow-xs";
+          managerModeBtn.className = "py-1.5 px-2 rounded-md text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white";
+        }
+      }
+
+      // Sync left sidebar swimmer dropdown (Admin sees everyone; Swimmer only sees own + permitted shared cards)
       const selectEl = document.getElementById("swimmerSelect");
-      const selectorWrapper = document.getElementById("swimmerSelectorWrapper");
-      if (selectEl) {
-        selectEl.innerHTML = accessibleSwimmers
-          .map(s => {
-            const tag = !isAdminSession() && !sessionAuth.ownedSwimmerIds.includes(s.id) ? " [Shared]" : "";
-            return `<option value="${escapeAttr(s.id)}" ${s.id === swimmer.id ? "selected" : ""}>${escapeHtml(s.name)} (${escapeHtml(s.code)})${tag}</option>`;
-          })
-          .join("");
-      }
-      if (selectorWrapper) {
-        selectorWrapper.classList.toggle("hidden", !isAdminSession() && accessibleSwimmers.length <= 1);
-      }
+    // Tracks which role the inline sidebar code prompt is currently unlocking ('admin' or 'swimmer')
+    let pendingSidebarTargetRole = "admin";
 
-      // Show read-only banner when viewing another swimmer's shared card
-      const sharedBanner = document.getElementById("sharedViewBanner");
-      const sharedOwnerName = document.getElementById("sharedOwnerName");
-      if (sharedBanner) {
-        sharedBanner.classList.toggle("hidden", editable);
-      }
-      if (sharedOwnerName) {
-        sharedOwnerName.textContent = swimmer.name;
-      }
+    // Handles clicking the 'Swimmer' or 'Manager' toggle pill at the top of the left sidebar
+    window.switchSidebarRole = function(targetRole) {
+      const codeBox = document.getElementById("sidebarRoleCodeBox");
+      const codeLabel = document.getElementById("sidebarRoleCodeLabel");
+      const codeInput = document.getElementById("sidebarRoleCodeInput");
+      const codeHint = document.getElementById("sidebarRoleCodeHint");
 
-      // Toggle edit-only buttons when viewing a read-only shared card
-      document.getElementById("logMeetTopBtn")?.classList.toggle("hidden", !editable);
-      document.getElementById("eventsTopBtn")?.classList.toggle("hidden", !editable);
-      document.getElementById("editCardTopBtn")?.classList.toggle("hidden", !editable);
-      document.getElementById("shareCardTopBtn")?.classList.toggle("hidden", !editable);
-      document.getElementById("deleteCardTopBtn")?.classList.toggle("hidden", !editable);
+      if (targetRole === "admin") {
+        // Already in Manager Mode
+        if (isAdminSession()) {
+          closeSidebarRoleCodeBox();
+          return;
+        }
+        // If Manager Mode was already unlocked earlier in this browser session, toggle back immediately
+        if (state.adminUnlockedInSession) {
+          state.sessionRole = "admin";
+          saveState();
+          closeSidebarRoleCodeBox();
+          renderApp();
+          showToast("Switched back to Manager / Coach Mode.");
+          return;
+        }
+        // Otherwise open the inline Manager Code prompt right below the toggle pill
+        pendingSidebarTargetRole = "admin";
+        if (codeLabel) codeLabel.textContent = "Enter Manager / Coach Code:";
+        if (codeInput) {
+          codeInput.value = "";
+          codeInput.placeholder = "DSCOL-ADMIN-2026";
+        }
+        if (codeHint) {
+          codeHint.innerHTML = 'Manager codes: <span class="font-mono text-slate-200">DSCOL-ADMIN-2026</span> or <span class="font-mono text-slate-200">DSCOL-COACH-2026</span>';
+        }
+        codeBox?.classList.remove("hidden");
+        setTimeout(() => codeInput?.focus(), 40);
+      } else {
+        // Switching to Swimmer Mode
+        if (!isAdminSession()) {
+          closeSidebarRoleCodeBox();
+          return;
+        }
+        // Remember that this session has Manager privileges so they can toggle back smoothly if desired
+        state.adminUnlockedInSession = true;
 
-      // Update Header, Team Code, Best Stroke & Goals safely
-      const nameEl = document.getElementById("displaySwimmerName");
-      if (nameEl) {
-        nameEl.value = swimmer.name;
-        nameEl.readOnly = !editable;
-      }
-
-      const codeEl = document.getElementById("displayTeamCode");
-      if (codeEl) {
-        codeEl.value = swimmer.code;
-        codeEl.readOnly = !editable;
-      }
-
-      const taglineEl = document.getElementById("displayTagline");
-      if (taglineEl) {
-        taglineEl.value = swimmer.tagline || "Strong strokes. Steady progress. Keep going!";
-        taglineEl.readOnly = !editable;
-      }
-
-      const footerQuoteEl = document.getElementById("displayFooterQuote");
-      if (footerQuoteEl) {
-        footerQuoteEl.value = swimmer.footerQuote || "“Medals are bonuses. My real achievement is how much I have improved.”";
-        footerQuoteEl.readOnly = !editable;
-      }
-
-      // Sync the on-card Best Stroke dropdown and summary badge with the active swimmer's stroke
-      const cardBestStrokeSelect = document.getElementById("cardBestStrokeSelect");
-      if (cardBestStrokeSelect) {
-        cardBestStrokeSelect.value = swimmer.bestStroke;
-        cardBestStrokeSelect.disabled = !editable;
-      }
-
-      const focusBadgeEl = document.getElementById("focusStrokeSummaryBadge");
-      if (focusBadgeEl) focusBadgeEl.textContent = `Best Stroke: ${swimmer.bestStroke}`;
-
-      const topGoalEl = document.getElementById("topGoalInput");
-      if (topGoalEl) {
-        topGoalEl.value = swimmer.topGoal ?? "Beat my own personal best!";
-        topGoalEl.readOnly = !editable;
-      }
-
-      const nextGoalEl = document.getElementById("nextGoalInput");
-      if (nextGoalEl) {
-        nextGoalEl.value = swimmer.nextGoal ?? "";
-        nextGoalEl.readOnly = !editable;
-      }
-
-      // Compute Stats, Comparisons & Focus Areas
-      const comparisons = computeSwimmerComparisons(swimmer);
-      const comparedEvents = comparisons.filter(c => c.hasComparison);
-      const fasterEvents = comparedEvents.filter(c => c.status === "faster");
-      const largestDrop = comparedEvents.reduce((max, c) => (c.diff > max ? c.diff : max), 0);
-
-      const ratioEl = document.getElementById("statFasterRatio");
-      if (ratioEl) ratioEl.textContent = `${fasterEvents.length}/${comparedEvents.length}`;
-
-      const dropEl = document.getElementById("statLargestDrop");
-      if (dropEl) dropEl.textContent = `${largestDrop.toFixed(2)} sec`;
-
-      const focusAreas = detectFocusAreas(swimmer, comparisons);
-      const focusEventNames = focusAreas.map(f => f.event);
-
-      renderRaceTable(swimmer, comparisons, focusEventNames);
-      renderImprovementChart(comparisons);
-      renderTargetedImprovements(swimmer, comparisons, focusAreas);
-    }
-
-    // Renders Section 1: Race Times Table
-    function renderRaceTable(swimmer, comparisons, focusEventNames) {
-      const thead = document.getElementById("raceTableHead");
-      const tbody = document.getElementById("raceTableBody");
-      const editable = canEditSwimmer(swimmer);
-
-      // Header Row
-      let headHTML = `<tr>
-        <th class="py-2.5 px-3 text-left font-bold uppercase tracking-wider text-xs sm:text-sm min-w-[165px]">EVENT</th>`;
-
-      swimmer.meets.forEach(meet => {
-        const meetClickAttr = editable ? `onclick="openMeetModal('${meet.id}')"` : "";
-        const meetHoverClass = editable ? "cursor-pointer hover:bg-[#2c5777]" : "";
-        headHTML += `
-          <th ${meetClickAttr} class="py-2.5 px-3 text-center font-semibold ${meetHoverClass} transition group min-w-[115px]" title="${editable ? 'Click to edit or delete this meet' : ''}">
-            <div class="text-xs sm:text-sm font-bold leading-tight">${escapeHtml(meet.name)}</div>
-            <div class="text-[11px] font-normal text-sky-100 uppercase tracking-wide mt-0.5">${escapeHtml(meet.date)}</div>
-          </th>`;
-      });
-
-      headHTML += `
-        <th class="py-2.5 px-3 text-center font-bold uppercase tracking-wider text-xs sm:text-sm min-w-[155px]">
-          <div>TIME IMPROVED</div>
-          <div class="text-[10px] font-normal normal-case text-sky-100">(vs. earliest record)</div>
-        </th>
-      </tr>`;
-      thead.innerHTML = headHTML;
-
-      // Body Rows
-      let bodyHTML = "";
-      comparisons.forEach(comp => {
-        const eventName = comp.event;
-        const isFocus = focusEventNames.includes(eventName);
-        const rowHighlightClass = isFocus ? "bg-amber-50/60" : "";
-
-        bodyHTML += `<tr class="${rowHighlightClass}">
-          <td class="py-2.5 px-3 font-bold text-[#1e293b] whitespace-nowrap">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span>${escapeHtml(eventName)}</span>
-              ${isFocus ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Focus Area</span>` : ""}
-            </div>
-          </td>`;
-
-        swimmer.meets.forEach(meet => {
-          const val = meet.times[eventName];
-          const displayVal = val && val.trim() ? escapeHtml(val.trim()) : "—";
-          const isEmpty = displayVal === "—";
-          const cellClickAttr = editable ? `onclick="openCellEditModal('${meet.id}', '${escapeAttr(eventName)}')"` : "";
-          const cellHoverClass = editable ? "cursor-pointer hover:bg-sky-50" : "";
-          bodyHTML += `
-            <td ${cellClickAttr}
-                class="py-2.5 px-3 text-center ${cellHoverClass} transition ${isEmpty ? 'text-slate-400' : 'text-slate-800 font-medium'}"
-                title="${editable ? 'Click to edit time' : ''}">
-              ${displayVal}
-            </td>`;
-        });
-
-        let deltaClass = "text-slate-500 font-normal";
-        if (comp.status === "faster") {
-          deltaClass = "text-[#276e47] font-bold";
-        } else if (comp.status === "slower") {
-          deltaClass = "text-[#b91c1c] font-bold";
+        // If they already have an owned personal swimmer card in this session, switch straight to it
+        if (state.ownedSwimmerId && state.swimmers.some(s => s.id === state.ownedSwimmerId)) {
+          state.sessionRole = "swimmer";
+          state.activeSwimmerId = state.ownedSwimmerId;
+          saveState();
+          closeSidebarRoleCodeBox();
+          renderApp();
+          const sw = getActiveSwimmer();
+          showToast(`Switched to Swimmer Mode (${sw ? sw.name : "Personal Card"}).`);
+          return;
         }
 
-        bodyHTML += `
-          <td class="py-2.5 px-3 text-center whitespace-nowrap ${deltaClass}">
-            ${escapeHtml(comp.label)}
-          </td>
-        </tr>`;
-      });
+        // Otherwise prompt for their personal Swimmer Code (or let them switch to the current card as swimmer)
+        pendingSidebarTargetRole = "swimmer";
+        if (codeLabel) codeLabel.textContent = "Enter Personal Swimmer Code:";
+        if (codeInput) {
+          const currentSw = getActiveSwimmer();
+          codeInput.value = currentSw ? currentSw.teamCode : "";
+          codeInput.placeholder = "DSCOL-NAME-XXXX";
+        }
+        if (codeHint) {
+          codeHint.textContent = "Locks view to your personal swimmer card (plus shared cards).";
+        }
+        codeBox?.classList.remove("hidden");
+        setTimeout(() => codeInput?.focus(), 40);
+      }
+    };
 
-      tbody.innerHTML = bodyHTML;
-    }
+    // Closes the inline role code prompt in the left sidebar
+    window.closeSidebarRoleCodeBox = function() {
+      document.getElementById("sidebarRoleCodeBox")?.classList.add("hidden");
+    };
 
-    // Renders Section 2: Horizontal Bar Improvement Tracker
-    function renderImprovementChart(comparisons) {
-      const container = document.getElementById("improvementChartContainer");
-      const compared = comparisons.filter(c => c.hasComparison);
-
-      if (compared.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-6 bg-slate-50 rounded-lg border border-dashed border-slate-300 text-xs sm:text-sm text-slate-500">
-            Log at least two meets with the same event to see your visual improvement tracker bars!
-          </div>`;
+    // Validates and applies the code submitted from the left sidebar toggle box
+    window.submitSidebarRoleCode = function(event) {
+      event.preventDefault();
+      const rawCode = (document.getElementById("sidebarRoleCodeInput")?.value || "").trim().toUpperCase();
+      if (!rawCode) {
+        showToast("Please enter a DSCOL code first.");
         return;
       }
 
-      const maxAbsDiff = Math.max(...compared.map(c => Math.abs(c.diff)), 1);
-
-      container.innerHTML = compared.map(c => {
-        const pct = Math.min(100, Math.max(8, (Math.abs(c.diff) / maxAbsDiff) * 100));
-        const isSlower = c.status === "slower";
-        const barColor = isSlower ? "bg-[#c2410c]" : "bg-[#2e7d52]";
-        const textColor = isSlower ? "text-[#b91c1c]" : "text-[#276e47]";
-
-        return `
-          <div class="grid grid-cols-12 items-center gap-2 sm:gap-4 text-xs sm:text-sm">
-            <div class="col-span-4 sm:col-span-3 text-right font-semibold text-slate-700 truncate">
-              ${escapeHtml(c.event)}
-            </div>
-            <div class="col-span-5 sm:col-span-6 bg-slate-100 rounded-sm h-5 sm:h-6 flex items-center overflow-hidden">
-              <div class="${barColor} h-full rounded-xs transition-all duration-500" style="width: ${pct.toFixed(1)}%"></div>
-            </div>
-            <div class="col-span-3 sm:col-span-3 font-bold ${textColor} whitespace-nowrap text-xs sm:text-sm">
-              ${escapeHtml(c.label)}
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    // Renders Section 3: Targeted Areas for Improvement based on Best Stroke + Race Deltas
-    function renderTargetedImprovements(swimmer, comparisons, focusAreas) {
-      const container = document.getElementById("targetedImprovementContainer");
-      const bestStroke = swimmer.bestStroke || "Freestyle";
-      const tipObj = STROKE_TIPS[bestStroke] || STROKE_TIPS.Freestyle;
-
-      let html = `
-        <div class="bg-white border border-[#d6e4ee] rounded-md p-3">
-          <div class="font-bold text-[#21445e] mb-1">Leveraging Your Best Stroke (${escapeHtml(bestStroke)}):</div>
-          <p class="text-slate-600 leading-relaxed">${escapeHtml(tipObj.strength)}</p>
-        </div>`;
-
-      if (focusAreas.length > 0) {
-        const itemsList = focusAreas.map(f => {
-          const reason = f.status === "slower"
-            ? `Added +${Math.abs(f.diff).toFixed(2)}s (${f.earliest.raw} → ${f.latest.raw}) — prioritize pacing, streamline breakouts, and turn efficiency.`
-            : `Small drop of ${f.diff.toFixed(2)}s (${f.earliest.raw} → ${f.latest.raw}) — great candidate for technical drill focus.`;
-          return `<li class="leading-relaxed"><span class="font-bold text-[#1e293b]">${escapeHtml(f.event)}:</span> ${escapeHtml(reason)}</li>`;
-        }).join("");
-
-        html += `
-          <div class="bg-white border border-amber-200 rounded-md p-3">
-            <div class="font-bold text-amber-900 mb-1.5">Priority Events to Target Next:</div>
-            <ul class="list-disc pl-5 space-y-1 text-slate-700">${itemsList}</ul>
-          </div>`;
-      } else {
-        html += `
-          <div class="bg-white border border-emerald-200 rounded-md p-3">
-            <div class="font-bold text-emerald-800 mb-1">All Compared Events Improved!</div>
-            <p class="text-slate-600 leading-relaxed">${escapeHtml(tipObj.focus)}</p>
-          </div>`;
-      }
-
-      container.innerHTML = html;
-    }
-
-    // Modal & UI Interaction Helpers
-    window.openModal = function(id) {
-      document.getElementById(id)?.classList.remove("hidden");
-    };
-
-    window.closeModal = function(id) {
-      document.getElementById(id)?.classList.add("hidden");
-    };
-
-    window.showToast = function(msg) {
-      const toast = document.getElementById("toastBanner");
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 2800);
-    };
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str);
-    }
-
-    // Swimmer Dropdown Switcher
-    document.getElementById("swimmerSelect")?.addEventListener("change", (e) => {
-      const selectedId = e.target.value;
-      if (appState.swimmers[selectedId]) {
-        appState.activeSwimmerId = selectedId;
-        saveState();
-        subscribeToSwimmerDoc(selectedId);
-        renderApp();
-      }
-    });
-
-    // Live code preview while typing on entry screen
-    document.getElementById("entryNameOrCodeInput")?.addEventListener("input", (e) => {
-      updateEntryPreview(e.target.value);
-    });
-
-    function updateEntryPreview(val) {
-      const span = document.getElementById("entryGeneratedCodeSpan");
-      if (!span) return;
-      const clean = (val || "").trim().toUpperCase();
-      if (!clean) {
-        span.textContent = `DSCOL-SWIMMER-${pendingGeneratedDigits}`;
-      } else if (clean.startsWith("DSCOL-")) {
-        span.textContent = clean;
-      } else {
-        span.textContent = generateTeamCode(clean, pendingGeneratedDigits);
-      }
-    }
-
-    window.updateGeneratedCodePreview = function(val) {
-      const preview = document.getElementById("generatedCodePreview");
-      if (!preview) return;
-      preview.textContent = generateTeamCode(val, pendingGeneratedDigits);
-    };
-
-    window.openNewSwimmerModal = function() {
-      pendingGeneratedDigits = String(Math.floor(1000 + Math.random() * 9000));
-      const nameInput = document.getElementById("newSwimmerName");
-      if (nameInput) nameInput.value = "";
-      updateGeneratedCodePreview("");
-      openModal("newSwimmerModal");
-      setTimeout(() => nameInput?.focus(), 50);
-    };
-
-    window.updateCardBestStroke = function(stroke) {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      swimmer.bestStroke = stroke;
-      saveState();
-      renderApp();
-      showToast(`Best stroke updated to ${stroke}`);
-    };
-
-    window.updateTopGoal = function(val) {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      swimmer.topGoal = val.trim() || "Beat my own personal best!";
-      saveState();
-      showToast("Goal updated");
-    };
-
-    window.updateNextGoal = function(val) {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      swimmer.nextGoal = val.trim();
-      saveState();
-      showToast("Next personal-best goal saved");
-    };
-
-    window.updateInlineProfileField = function(field, rawVal) {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      const val = (rawVal || "").trim();
-
-      if (field === "name") {
-        if (!val) {
-          renderApp();
+      if (pendingSidebarTargetRole === "admin") {
+        if (!ADMIN_CODES.includes(rawCode)) {
+          showToast("Invalid Manager code. Try DSCOL-ADMIN-2026 or DSCOL-COACH-2026.");
           return;
         }
-        swimmer.name = val.toUpperCase();
+        state.sessionRole = "admin";
+        state.adminCodeUsed = rawCode;
+        state.adminUnlockedInSession = true;
         saveState();
+        closeSidebarRoleCodeBox();
         renderApp();
-        showToast("Swimmer name updated");
-      } else if (field === "code") {
-        const oldId = swimmer.id;
-        const cleanCode = val.toUpperCase().replace(/[^A-Z0-9-]/g, "");
-        if (!cleanCode || cleanCode === oldId) {
-          renderApp();
+        showToast("Manager / Coach Mode unlocked! All swimmer cards visible.");
+      } else {
+        if (ADMIN_CODES.includes(rawCode)) {
+          showToast("That is a Manager code. Enter a personal swimmer code (e.g., DSCOL-ZEDRICK-2026).");
           return;
         }
-        if (appState.swimmers[cleanCode] && cleanCode !== oldId) {
-          showToast(`Code ${cleanCode} is already in use`);
-          renderApp();
+        const matched = state.swimmers.find(s => s.teamCode.toUpperCase() === rawCode);
+        if (!matched) {
+          showToast(`No swimmer card found for code "${rawCode}".`);
           return;
         }
-        delete appState.swimmers[oldId];
-        swimmer.id = cleanCode;
-        swimmer.code = cleanCode;
-        appState.swimmers[cleanCode] = swimmer;
-        appState.activeSwimmerId = cleanCode;
-        sessionAuth.ownedSwimmerIds = sessionAuth.ownedSwimmerIds.map(id => (id === oldId ? cleanCode : id));
+        state.sessionRole = "swimmer";
+        state.ownedSwimmerId = matched.id;
+        state.activeSwimmerId = matched.id;
         saveState();
-        subscribeToSwimmerDoc(cleanCode);
+        closeSidebarRoleCodeBox();
         renderApp();
-        showToast(`Card code updated to ${cleanCode}`);
-      } else if (field === "tagline") {
-        swimmer.tagline = val || "Strong strokes. Steady progress. Keep going!";
-        saveState();
-        showToast("Motto updated");
-      } else if (field === "footerQuote") {
-        swimmer.footerQuote = val || "“Medals are bonuses. My real achievement is how much I have improved.”";
-        saveState();
-        showToast("Quote updated");
+        showToast(`Switched to Swimmer Mode for ${matched.name}.`);
       }
     };
 
-    // Create Swimmer Modal Handler
-    window.handleCreateSwimmer = function(e) {
-      e.preventDefault();
-      const rawName = document.getElementById("newSwimmerName").value.trim().toUpperCase();
-      if (!rawName) return;
-
-      const bestStroke = document.getElementById("newSwimmerBestStroke").value || "Freestyle";
-      const tagline = document.getElementById("newSwimmerTagline").value.trim() || "Strong strokes. Steady progress. Keep going!";
-      const code = generateTeamCode(rawName, pendingGeneratedDigits);
-
-      const newProfile = {
-        id: code,
-        code,
-        name: rawName,
-        bestStroke,
-        tagline,
-        topGoal: "Beat my own personal best!",
-        nextGoal: "",
-        shareEnabled: true,
-        shareToken: generateShareToken(),
-        events: [...DEFAULT_EVENTS],
-        meets: []
-      };
-
-      appState.swimmers[code] = newProfile;
-      appState.activeSwimmerId = code;
-      if (!sessionAuth.ownedSwimmerIds.includes(code)) {
-        sessionAuth.ownedSwimmerIds.push(code);
-      }
-
-      saveState();
-      subscribeToSwimmerDoc(code);
-      closeModal("newSwimmerModal");
-      showProgressCardView();
-      renderApp();
-      showToast(`Created card ${code}`);
-    };
-
-    // Load Swimmer / Admin by Code Modal Handlers
-    window.openLoadCodeModal = function() {
-      const inp = document.getElementById("lookupCodeInput");
-      const err = document.getElementById("lookupCodeError");
-      if (inp) inp.value = "";
-      if (err) {
-        err.textContent = "";
-        err.classList.add("hidden");
-      }
-      openModal("loadCodeModal");
-      setTimeout(() => inp?.focus(), 50);
-    };
-
-    window.fillDemoCode = function(code) {
-      const inp = document.getElementById("lookupCodeInput");
-      if (inp) inp.value = code;
-    };
-
-    window.handleLoadByCode = async function(e) {
-      e.preventDefault();
-      const raw = document.getElementById("lookupCodeInput").value.trim().toUpperCase();
-      const errEl = document.getElementById("lookupCodeError");
-      if (!raw) return;
-
-      // Check Admin / Manager codes
-      if (ADMIN_CODES.includes(raw)) {
-        sessionAuth.role = "admin";
-        closeModal("loadCodeModal");
-        showProgressCardView();
-        renderApp();
-        showToast("Admin / Manager mode unlocked");
-        return;
-      }
-
-      // Check local swimmers first, then Firestore cloud if available
-      let found = appState.swimmers[raw];
-      if (!found && db && currentUser) {
-        try {
-          const ref = doc(db, "artifacts", appId, "public", "data", "dscol_swimmers", raw);
-          const snap = await getDoc(ref);
-          if (snap.exists()) {
-            found = snap.data();
-            appState.swimmers[raw] = found;
-          }
-        } catch (err) {
-          console.error("Code lookup failed:", err);
-        }
-      }
-
-      if (!found) {
-        if (errEl) {
-          errEl.textContent = `No swimmer or admin profile found for "${raw}". Check the code or create a new card.`;
-          errEl.classList.remove("hidden");
-        }
-        return;
-      }
-
-      sessionAuth.role = "swimmer";
-      if (!sessionAuth.ownedSwimmerIds.includes(found.id)) {
-        sessionAuth.ownedSwimmerIds.push(found.id);
-      }
-      appState.activeSwimmerId = found.id;
-      saveState();
-      subscribeToSwimmerDoc(found.id);
-      closeModal("loadCodeModal");
-      showProgressCardView();
-      renderApp();
-      showToast(`Signed in as ${found.name}`);
-    };
-
-    // Personalized Share Link Modal Handlers
-    window.openShareCardModal = function() {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      ensureSwimmerSharingFields(swimmer);
-
-      const toggle = document.getElementById("sharePermissionToggle");
-      const urlInput = document.getElementById("personalizedShareUrlInput");
-      if (toggle) toggle.checked = swimmer.shareEnabled;
-      if (urlInput) urlInput.value = buildPersonalizedShareUrl(swimmer);
-
-      openModal("shareCardModal");
-    };
-
-    function buildPersonalizedShareUrl(swimmer) {
-      const baseUrl = window.location.href.split("?")[0].split("#")[0];
-      return `${baseUrl}?share=${encodeURIComponent(swimmer.code)}&token=${encodeURIComponent(swimmer.shareToken)}`;
-    }
-
-    window.toggleSharePermission = function(enabled) {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      swimmer.shareEnabled = Boolean(enabled);
-      saveState();
-      showToast(enabled ? "Personalized share link enabled" : "Share link disabled");
-    };
-
-    window.copyShareLink = function() {
-      const urlInput = document.getElementById("personalizedShareUrlInput");
-      if (!urlInput) return;
-      urlInput.select();
-      urlInput.setSelectionRange(0, 99999);
-      try {
-        document.execCommand("copy");
-        showToast("Personalized share link copied!");
-      } catch (err) {
-        showToast("Select and copy the link above");
-      }
-    };
-
-    window.regenerateShareToken = function() {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      swimmer.shareToken = generateShareToken();
-      swimmer.shareEnabled = true;
-      const toggle = document.getElementById("sharePermissionToggle");
-      const urlInput = document.getElementById("personalizedShareUrlInput");
-      if (toggle) toggle.checked = true;
-      if (urlInput) urlInput.value = buildPersonalizedShareUrl(swimmer);
-      saveState();
-      showToast("Generated new share link (old link revoked)");
-    };
-
-    // Delete Swimmer Card Modal Handlers
-    window.openDeleteCardModal = function() {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      document.getElementById("deleteTargetName").textContent = swimmer.name;
-      document.getElementById("deleteTargetCode").textContent = swimmer.code;
-      openModal("deleteCardModal");
-    };
-
-    window.confirmDeleteCurrentCard = function() {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      const deletedCode = swimmer.id;
-      const deletedName = swimmer.name;
-
-      delete appState.swimmers[deletedCode];
-      sessionAuth.ownedSwimmerIds = sessionAuth.ownedSwimmerIds.filter(id => id !== deletedCode);
-
-      if (Object.keys(appState.swimmers).length === 0) {
-        appState = JSON.parse(JSON.stringify(SEED_DATA));
-      }
-
-      const remainingAccessible = getAccessibleSwimmers();
-      closeModal("deleteCardModal");
-
-      if (remainingAccessible.length > 0) {
-        appState.activeSwimmerId = remainingAccessible[0].id;
-        saveState();
-        renderApp();
-      } else {
-        appState.activeSwimmerId = Object.keys(appState.swimmers)[0];
-        saveState();
-        openEntryScreen();
-      }
-      showToast(`Deleted card ${deletedName} (${deletedCode})`);
-    };
-
-    window.deleteCurrentSwimmer = function() {
-      closeModal("editProfileModal");
-      openDeleteCardModal();
-    };
-
-    window.openEditProfileModal = function() {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-
-      document.getElementById("editSwimmerName").value = swimmer.name || "";
-      document.getElementById("editSwimmerCode").value = swimmer.code || swimmer.id || "";
-      document.getElementById("editSwimmerBestStroke").value = swimmer.bestStroke || "Freestyle";
-      document.getElementById("editSwimmerTagline").value = swimmer.tagline || "Strong strokes. Steady progress. Keep going!";
-      document.getElementById("editSwimmerTopGoal").value = swimmer.topGoal ?? "Beat my own personal best!";
-      document.getElementById("editSwimmerNextGoal").value = swimmer.nextGoal ?? "";
-      document.getElementById("editSwimmerFooterQuote").value = swimmer.footerQuote || "“Medals are bonuses. My real achievement is how much I have improved.”";
-      openModal("editProfileModal");
-    };
-
-    window.handleUpdateProfile = function(e) {
-      e.preventDefault();
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-
-      const oldId = swimmer.id;
-      const newName = document.getElementById("editSwimmerName").value.trim().toUpperCase();
-      const rawCode = document.getElementById("editSwimmerCode").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
-      if (newName) swimmer.name = newName;
-      swimmer.bestStroke = document.getElementById("editSwimmerBestStroke").value || swimmer.bestStroke;
-      swimmer.tagline = document.getElementById("editSwimmerTagline").value.trim() || swimmer.tagline;
-      swimmer.topGoal = document.getElementById("editSwimmerTopGoal").value.trim() || "Beat my own personal best!";
-      swimmer.nextGoal = document.getElementById("editSwimmerNextGoal").value.trim();
-      swimmer.footerQuote = document.getElementById("editSwimmerFooterQuote").value.trim() || "“Medals are bonuses. My real achievement is how much I have improved.”";
-
-      if (rawCode && rawCode !== oldId) {
-        if (appState.swimmers[rawCode] && rawCode !== oldId) {
-          showToast(`Code ${rawCode} is already in use`);
-          return;
-        }
-        delete appState.swimmers[oldId];
-        swimmer.id = rawCode;
-        swimmer.code = rawCode;
-        appState.swimmers[rawCode] = swimmer;
-        appState.activeSwimmerId = rawCode;
-        sessionAuth.ownedSwimmerIds = sessionAuth.ownedSwimmerIds.map(id => (id === oldId ? rawCode : id));
-      }
-
-      saveState();
-      subscribeToSwimmerDoc(swimmer.id);
-      closeModal("editProfileModal");
-      renderApp();
-      showToast("All card details saved");
-    };
-
-    // Log or Edit Swim Meet Modal Handlers
-    window.openMeetModal = function(meetId = null) {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-
-      const editingMeet = meetId ? swimmer.meets.find(m => m.id === meetId) : null;
-      document.getElementById("editingMeetId").value = editingMeet ? editingMeet.id : "";
-      document.getElementById("meetModalTitle").textContent = editingMeet ? `Edit ${editingMeet.name}` : "Log Latest Swim Meet";
-      document.getElementById("meetNameInput").value = editingMeet ? editingMeet.name : "";
-      document.getElementById("meetDateInput").value = editingMeet ? editingMeet.date : "";
-
-      const deleteBtn = document.getElementById("deleteMeetBtn");
-      if (deleteBtn) {
-        deleteBtn.classList.toggle("hidden", !editingMeet);
-      }
-
-      const container = document.getElementById("meetEventInputsContainer");
-      container.innerHTML = swimmer.events.map(ev => {
-        const existingVal = editingMeet && editingMeet.times ? (editingMeet.times[ev] || "") : "";
-        return `
-          <div class="flex items-center justify-between gap-3 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-            <label class="text-xs sm:text-sm font-semibold text-slate-700">${escapeHtml(ev)}</label>
-            <input
-              type="text"
-              data-event-name="${escapeAttr(ev)}"
-              value="${escapeAttr(existingVal)}"
-              placeholder="—"
-              class="meet-event-time-input w-28 text-center border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#21445e]"
-            />
-          </div>`;
-      }).join("");
-
-      openModal("meetModal");
-    };
-
-    window.handleSaveMeet = function(e) {
-      e.preventDefault();
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-
-      const editingId = document.getElementById("editingMeetId").value;
-      const name = document.getElementById("meetNameInput").value.trim();
-      const date = document.getElementById("meetDateInput").value.trim().toUpperCase();
-      if (!name || !date) return;
-
-      const times = {};
-      document.querySelectorAll(".meet-event-time-input").forEach(inp => {
-        const ev = inp.getAttribute("data-event-name");
-        const val = inp.value.trim();
-        if (ev && val) {
-          times[ev] = val;
-        }
-      });
-
-      if (editingId) {
-        const target = swimmer.meets.find(m => m.id === editingId);
-        if (target) {
-          target.name = name;
-          target.date = date;
-          target.times = times;
-        }
-      } else {
-        swimmer.meets.push({
-          id: "meet_" + Date.now(),
-          name,
-          date,
-          times
-        });
-      }
-
-      saveState();
-      closeModal("meetModal");
-      renderApp();
-      showToast(editingId ? `Updated ${name}` : `Logged ${name}`);
-    };
-
-    window.handleDeleteMeet = function() {
-      const swimmer = getCurrentSwimmer();
-      const editingId = document.getElementById("editingMeetId").value;
-      if (!swimmer || !editingId || !canEditSwimmer(swimmer)) return;
-
-      swimmer.meets = swimmer.meets.filter(m => m.id !== editingId);
-      saveState();
-      closeModal("meetModal");
-      renderApp();
-      showToast("Meet removed");
-    };
-
-    // Single Cell Quick Edit Modal Handlers
-    window.openCellEditModal = function(meetId, eventName) {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      const meet = swimmer.meets.find(m => m.id === meetId);
-      if (!meet) return;
-
-      document.getElementById("cellMeetId").value = meetId;
-      document.getElementById("cellEventName").value = eventName;
-      document.getElementById("cellEditTitle").textContent = eventName;
-      document.getElementById("cellEditSubtitle").textContent = `${meet.name} (${meet.date})`;
-      document.getElementById("cellTimeInput").value = meet.times[eventName] || "";
-      openModal("cellEditModal");
-      setTimeout(() => document.getElementById("cellTimeInput")?.focus(), 50);
-    };
-
-    window.handleSaveCellTime = function(e) {
-      e.preventDefault();
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-
-      const meetId = document.getElementById("cellMeetId").value;
-      const eventName = document.getElementById("cellEventName").value;
-      const newVal = document.getElementById("cellTimeInput").value.trim();
-      const meet = swimmer.meets.find(m => m.id === meetId);
-      if (!meet) return;
-
-      if (newVal) {
-        meet.times[eventName] = newVal;
-      } else {
-        delete meet.times[eventName];
-      }
-
-      saveState();
-      closeModal("cellEditModal");
-      renderApp();
-      showToast("Race time updated");
-    };
-
-    // Manage Swim Events Modal Handlers
-    window.openManageEventsModal = function() {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      renderManageEventsList();
-      openModal("manageEventsModal");
-    };
-
-    function renderManageEventsList() {
-      const swimmer = getCurrentSwimmer();
-      const container = document.getElementById("eventsListContainer");
-      if (!swimmer || !container) return;
-
-      container.innerHTML = swimmer.events.map((ev, idx) => `
-        <div class="flex items-center justify-between px-3.5 py-2.5 bg-white text-sm">
-          <span class="font-semibold text-slate-800">${escapeHtml(ev)}</span>
-          <button type="button" onclick="removeEventAtIndex(${idx})" class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2 py-1 rounded-lg cursor-pointer">
-            Remove
-          </button>
-        </div>
-      `).join("");
-    }
-
-    window.handleAddEvent = function(e) {
-      e.preventDefault();
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      const input = document.getElementById("newEventNameInput");
-      const name = input.value.trim();
-      if (!name) return;
-
-      if (!swimmer.events.includes(name)) {
-        swimmer.events.push(name);
-        saveState();
-        renderManageEventsList();
-        renderApp();
-        showToast(`Added ${name}`);
-      }
-      input.value = "";
-    };
-
-    window.removeEventAtIndex = function(idx) {
-      const swimmer = getCurrentSwimmer();
-      if (!swimmer || !canEditSwimmer(swimmer)) return;
-      const removed = swimmer.events.splice(idx, 1)[0];
-      saveState();
-      renderManageEventsList();
-      renderApp();
-      if (removed) showToast(`Removed ${removed}`);
-    };
-
-    // Shows the default name / DSCOL code entry screen and hides the card sheet
+    // Shows the default name / DSCOL code entry screen and hides the card workspace + left sidebar
     window.openEntryScreen = function() {
       pendingGeneratedDigits = String(Math.floor(1000 + Math.random() * 9000));
       const inp = document.getElementById("entryNameOrCodeInput");
       if (inp) inp.value = "";
       updateEntryPreview("");
-      document.getElementById("progressCardMain")?.classList.add("hidden");
+      document.getElementById("cardWorkspace")?.classList.add("hidden");
       document.getElementById("entryScreen")?.classList.remove("hidden");
       setTimeout(() => inp?.focus(), 50);
     };
 
-    // Shows the progress card sheet and hides the default entry screen
+    // Shows the progress card workspace (with left-hand sidebar) and hides the default entry screen
     window.showProgressCardView = function() {
       document.getElementById("entryScreen")?.classList.add("hidden");
-      document.getElementById("progressCardMain")?.classList.remove("hidden");
+      document.getElementById("cardWorkspace")?.classList.remove("hidden");
     };
 
     // Toggles between Swimmer Sign In / Sign Up and Admin / Manager Code tabs on the entry screen
-    window.setEntryRole = function(role) {
-      entryRole = role === "admin" ? "admin" : "swimmer";
-      const tabSwimmer = document.getElementById("roleTabSwimmer");
-      const tabAdmin = document.getElementById("roleTabAdmin");
-      const label = document.getElementById("entryInputLabel");
-      const input = document.getElementById("entryNameOrCodeInput");
-      const preview = document.getElementById("entryCodePreviewText");
-      const strokeWrap = document.getElementById("entryStrokeWrapper");
-      const newCardBtn = document.getElementById("entryNewCardBtn");
-      const submitBtn = document.getElementById("entrySubmitBtn");
-
-      if (entryRole === "admin") {
-        tabAdmin.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-amber-800 shadow-xs transition cursor-pointer";
-        tabSwimmer.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition cursor-pointer";
-        if (label) label.textContent = "Admin / Manager Access Code";
-        if (input) input.placeholder = "e.g., DSCOL-ADMIN-2026";
-        preview?.classList.add("hidden");
-        strokeWrap?.classList.add("hidden");
-        newCardBtn?.classList.add("hidden");
-        if (submitBtn) submitBtn.textContent = "Sign In as Admin / Manager";
-      } else {
-        tabSwimmer.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#21445e] shadow-xs transition cursor-pointer";
-        tabAdmin.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition cursor-pointer";
-        if (label) label.textContent = "Your Name or Personal Swimmer Code";
-        if (input) input.placeholder = "e.g., ZEDRICK or DSCOL-ZEDRICK-2026";
-        preview?.classList.remove("hidden");
-        strokeWrap?.classList.remove("hidden");
-        newCardBtn?.classList.remove("hidden");
-        if (submitBtn) submitBtn.textContent = "Sign In to My Card";
-      }
-    };
-
-    // Opens an existing profile by code or creates a new DSCOL profile from a typed name
-    window.handleQuickEntry = async function(e) {
-      e.preventDefault();
-      const raw = document.getElementById("entryNameOrCodeInput").value.trim().toUpperCase();
-      if (!raw) return;
-
-      // Admin / Manager Sign In
-      if (entryRole === "admin" || ADMIN_CODES.includes(raw)) {
-        if (!ADMIN_CODES.includes(raw)) {
-          showToast("Invalid Admin / Manager code. Try DSCOL-ADMIN-2026");
-          return;
-        }
-        sessionAuth.role = "admin";
-        showProgressCardView();
-        renderApp();
-        showToast("Signed in as Admin / Manager");
-        return;
-      }
-
-      // Check existing local swimmer by exact code or name
-      let matched = appState.swimmers[raw] || Object.values(appState.swimmers).find(s => s.name === raw);
-
-      // Check Firestore cloud if a DSCOL code was entered
-      if (!matched && raw.startsWith("DSCOL-") && db && currentUser) {
-        try {
-          const ref = doc(db, "artifacts", appId, "public", "data", "dscol_swimmers", raw);
-          const snap = await getDoc(ref);
-          if (snap.exists()) {
-            matched = snap.data();
-            appState.swimmers[raw] = matched;
-          }
-        } catch (err) {
-          console.error("Cloud lookup error:", err);
-        }
-      }
-
-      if (matched) {
-        sessionAuth.role = "swimmer";
-        if (!sessionAuth.ownedSwimmerIds.includes(matched.id)) {
-          sessionAuth.ownedSwimmerIds.push(matched.id);
-        }
-        appState.activeSwimmerId = matched.id;
-        saveState();
-        subscribeToSwimmerDoc(matched.id);
-        showProgressCardView();
-        renderApp();
-        showToast(`Welcome back, ${matched.name}!`);
-        return;
-      }
-
-      // Otherwise treat typed name as a new swimmer sign-up
-      createNewCardFromEntry();
-    };
-
-    window.createNewCardFromEntry = function() {
-      const rawInput = document.getElementById("entryNameOrCodeInput")?.value.trim().toUpperCase() || "";
-      const cleanName = rawInput.replace(/^DSCOL-/, "").replace(/-\d{4}$/, "").trim() || "SWIMMER";
-      const bestStroke = document.getElementById("entryBestStrokeSelect")?.value || "Freestyle";
-      const code = generateTeamCode(cleanName, pendingGeneratedDigits);
-
-      const newProfile = {
-        id: code,
-        code,
-        name: cleanName,
-        bestStroke,
-        tagline: "Strong strokes. Steady progress. Keep going!",
-        topGoal: "Beat my own personal best!",
-        nextGoal: "",
-        shareEnabled: true,
-        shareToken: generateShareToken(),
-        events: [...DEFAULT_EVENTS],
-        meets: []
-      };
-
-      sessionAuth.role = "swimmer";
-      sessionAuth.ownedSwimmerIds.push(code);
-      appState.swimmers[code] = newProfile;
-      appState.activeSwimmerId = code;
-
-      saveState();
-      subscribeToSwimmerDoc(code);
-      showProgressCardView();
-      renderApp();
-      showToast(`Created card ${code}`);
-    };
-
-    window.quickOpenDemo = function(code, role = "swimmer") {
-      if (role === "admin" || ADMIN_CODES.includes(code)) {
-        sessionAuth.role = "admin";
-        showProgressCardView();
-        renderApp();
-        showToast("Admin / Manager mode active");
-        return;
-      }
-
-      const swimmer = appState.swimmers[code];
-      if (!swimmer) return;
-      sessionAuth.role = "swimmer";
-      if (!sessionAuth.ownedSwimmerIds.includes(code)) {
-        sessionAuth.ownedSwimmerIds.push(code);
-      }
-      appState.activeSwimmerId = code;
-      saveState();
-      subscribeToSwimmerDoc(code);
-      showProgressCardView();
-      renderApp();
-      showToast(`Opened ${swimmer.name}'s card`);
-    };
-
-    // Checks URL query parameters for a personalized share link (?share=DSCOL-...&token=...)
-    async function checkUrlShareParams() {
-      const params = new URLSearchParams(window.location.search);
-      const shareCode = (params.get("share") || "").trim().toUpperCase();
-      const shareToken = (params.get("token") || "").trim().toUpperCase();
-      if (!shareCode || !shareToken) return false;
-
-      let target = appState.swimmers[shareCode];
-      if (!target && db && currentUser) {
-        try {
-          const ref = doc(db, "artifacts", appId, "public", "data", "dscol_swimmers", shareCode);
-          const snap = await getDoc(ref);
-          if (snap.exists()) {
-            target = snap.data();
-            appState.swimmers[shareCode] = target;
-          }
-        } catch (err) {
-          console.error("Shared link fetch error:", err);
-        }
-      }
-
-      if (target) {
-        ensureSwimmerSharingFields(target);
-        if (target.shareEnabled && target.shareToken === shareToken) {
-          sessionAuth.permittedSharedIds[shareCode] = shareToken;
-          appState.activeSwimmerId = shareCode;
-          showProgressCardView();
-          renderApp();
-          showToast(`Viewing ${target.name}'s shared card`);
-          return true;
-        }
-      }
-      return false;
-    }
-
-    // Boot application on load
-    (async function initApp() {
-      pendingGeneratedDigits = String(Math.floor(1000 + Math.random() * 9000));
-      updateEntryPreview("");
-      const openedShared = await checkUrlShareParams();
-      if (!openedShared) {
-        openEntryScreen();
-      }
-      initCloudSync();
-    })();
-  </script>
-</body>
-</html>
+<!-- ... existing code ... -->
