@@ -76,11 +76,11 @@
         </select>
       </div>
 
-      <button onclick="openNewSwimmerModal()" class="text-xs sm:text-sm bg-[#284f6e] hover:bg-[#326186] text-sky-100 font-medium px-3 py-1.5 rounded-lg border border-slate-500 transition flex items-center gap-1 cursor-pointer">
-        <span>+ Join DSCOL</span>
+      <button type="button" onclick="openNewSwimmerModal()" class="text-xs sm:text-sm bg-[#284f6e] hover:bg-[#326186] text-sky-100 font-medium px-3 py-1.5 rounded-lg border border-slate-500 transition flex items-center gap-1 cursor-pointer">
+        <span>+ New Card</span>
       </button>
 
-      <button onclick="openLoadCodeModal()" class="text-xs sm:text-sm bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Sync your profile on any device using your DSCOL code">
+      <button type="button" onclick="openLoadCodeModal()" class="text-xs sm:text-sm bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Sync your profile on any device using your DSCOL code">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
         </svg>
@@ -104,17 +104,7 @@
       <button onclick="window.print()" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-[#1b3b54] font-semibold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Print or Save as PDF">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-        </svg>
-        <span class="hidden sm:inline">Print Card</span>
-      </button>
-
-      <button onclick="openEntryScreen()" class="text-xs sm:text-sm bg-[#284f6e] hover:bg-[#326186] text-sky-100 font-medium px-3 py-1.5 rounded-lg border border-slate-500 transition cursor-pointer" title="Switch swimmer or enter another name/code">
-        Name / Code
-      </button>
-    </div>
-  </div>
-
-  <!-- Default Entry / Quick Login Screen shown on load -->
+  <!-- Default Entry / Login & Sign Up Screen shown on load -->
   <section id="entryScreen" class="no-print max-w-xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
     <div class="text-center mb-6">
       <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#1b3b54] text-sky-200 mb-3">
@@ -123,9 +113,9 @@
         </svg>
       </span>
       <p class="text-[11px] font-bold tracking-widest text-slate-400 uppercase">DSCOL SWIM TRACKER</p>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-[#21445e] mt-1">Enter Your Name to Start</h1>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-[#21445e] mt-1">Swimmer Sign In & New Card</h1>
       <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-        Type your name to create or open your progress card, or enter an existing <span class="font-mono font-semibold text-[#21445e]">DSCOL-...</span> code.
+        Sign in with your name or <span class="font-mono font-semibold text-[#21445e]">DSCOL-...</span> code, or click <span class="font-semibold text-[#21445e]">+ New Card</span> to get a brand-new code.
       </p>
     </div>
 
@@ -142,7 +132,7 @@
           class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm sm:text-base font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#21445e]"
         />
         <p id="entryCodePreviewText" class="text-[11px] text-slate-500 mt-1.5">
-          New name will generate code: <span id="entryGeneratedCodeSpan" class="font-mono font-bold text-[#21445e]">DSCOL-SWIMMER-2026</span>
+          Sign-up code preview: <span id="entryGeneratedCodeSpan" class="font-mono font-bold text-[#21445e]">DSCOL-SWIMMER-2026</span>
         </p>
       </div>
 
@@ -161,12 +151,22 @@
         </select>
       </div>
 
-      <button
-        type="submit"
-        class="w-full py-3 px-5 rounded-xl bg-[#21445e] hover:bg-[#163044] text-white font-bold text-sm shadow-sm transition cursor-pointer"
-      >
-        Open My Progress Card
-      </button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <button
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-[#21445e] hover:bg-[#163044] text-white font-bold text-sm shadow-sm transition cursor-pointer"
+        >
+          Sign In / Get My Card
+        </button>
+        <button
+          type="button"
+          id="entryNewCardBtn"
+          onclick="createNewCardFromEntry()"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm transition cursor-pointer"
+        >
+          + New Card
+        </button>
+      </div>
     </form>
 
     <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -1216,6 +1216,46 @@
       document.getElementById("entryScreen")?.classList.remove("hidden");
       document.getElementById("progressCardMain")?.classList.add("hidden");
       setTimeout(() => input?.focus(), 50);
+    };
+
+    // Creates a brand-new DSCOL card from the login/sign-up screen and opens it immediately
+    window.createNewCardFromEntry = function() {
+      const inputEl = document.getElementById("entryNameOrCodeInput");
+      const strokeEl = document.getElementById("entryBestStrokeSelect");
+      const rawName = (inputEl?.value || "").trim().toUpperCase();
+      const chosenStroke = strokeEl?.value || "Freestyle";
+
+      if (!rawName) {
+        inputEl?.focus();
+        showToast("Type a swimmer name first to generate a DSCOL code!");
+        return;
+      }
+
+      const baseName = rawName.startsWith("DSCOL-") ? rawName.split("-")[1] || "SWIMMER" : rawName;
+      let code = generateTeamCode(baseName, pendingGeneratedDigits);
+      while (appState.swimmers[code]) {
+        pendingGeneratedDigits = String(Math.floor(1000 + Math.random() * 9000));
+        code = generateTeamCode(baseName, pendingGeneratedDigits);
+      }
+
+      appState.swimmers[code] = {
+        id: code,
+        code,
+        name: baseName,
+        bestStroke: chosenStroke,
+        tagline: "Strong strokes. Steady progress. Keep going!",
+        topGoal: "Beat my own personal best!",
+        nextGoal: "",
+        events: [...DEFAULT_EVENTS],
+        meets: []
+      };
+      appState.activeSwimmerId = code;
+      pendingGeneratedDigits = String(Math.floor(1000 + Math.random() * 9000));
+      saveState();
+      subscribeToSwimmerDoc(code);
+      renderApp();
+      showProgressCardView();
+      showToast(`New card created: ${code}`);
     };
 
     // Shows the progress card sheet and hides the default entry screen
