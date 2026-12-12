@@ -9,14 +9,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Use Inter font family across the application */
+    /* Base font and navy/slate-blue aesthetic */
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #e2e8f0;
       color: #0f172a;
+      transition: background-color 200ms ease;
     }
 
-    /* Clean print styling so only the active progress card prints */
+    /* Subtle ambient background shift when Admin / Manager mode is active */
+    body[data-role-theme="manager"] {
+      background-color: #e0e7ff;
+    }
+
+    body[data-role-theme="swimmer"] {
+      background-color: #e2e8f0;
+    }
+
+    /* Clean print styling so only the swimmer progress card prints */
     @media print {
       body {
         background-color: #ffffff !important;
@@ -39,36 +49,39 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased">
+<body data-role-theme="swimmer" class="min-h-screen antialiased">
   <!-- =====================================================================
-       TOP CONTROL BAR (Navy / Slate-Blue DSCOL Motif)
+       TOP CONTROL BAR (Navy / Slate-Blue Motif + Role Accent Switcher)
        ===================================================================== -->
-  <header class="no-print bg-[#0f172a] text-white border-b border-slate-800 shadow-sm">
+  <header id="topHeaderBar" class="no-print bg-[#0f172a] text-white border-b-2 border-teal-500 shadow-sm transition-colors duration-200">
     <div class="max-w-6xl mx-auto px-4 py-3 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2.5">
           <div class="flex items-center gap-2">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white font-extrabold text-sm">
+            <span
+              id="headerLogoBadge"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white font-extrabold text-sm transition-colors duration-200"
+            >
               DS
             </span>
             <span class="font-bold text-sm sm:text-base tracking-tight">DSCOL Swim Tracker</span>
           </div>
 
-          <!-- Active Mode Badge -->
+          <!-- Active Mode Pill Badge -->
           <span
             id="headerRoleBadge"
-            class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30"
+            class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/40 transition-colors duration-200"
           >
             Swimmer Mode
           </span>
 
-          <!-- Quick Swimmer / Manager Mode Toggle in Top Bar -->
-          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700" role="group" aria-label="Top Bar Mode Toggle">
+          <!-- Top-Bar Swimmer / Manager Mode Toggle -->
+          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700" role="group" aria-label="Header Mode Switcher">
             <button
               type="button"
               id="topBarSwimmerBtn"
               onclick="switchTopMode('swimmer')"
-              class="text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer bg-blue-600 text-white"
+              class="text-xs font-semibold px-2.5 py-1 rounded-md transition-colors duration-200 cursor-pointer bg-teal-600 text-white"
             >
               Swimmer
             </button>
@@ -76,26 +89,27 @@
               type="button"
               id="topBarManagerBtn"
               onclick="switchTopMode('manager')"
-              class="text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer text-slate-300 hover:text-white"
+              class="text-xs font-semibold px-2.5 py-1 rounded-md transition-colors duration-200 cursor-pointer text-slate-300 hover:text-white"
             >
-              Manager
+              Admin / Manager
             </button>
           </div>
         </div>
 
-        <!-- Swimmer Selector & Account/Entry Triggers -->
+        <!-- Swimmer Selector & Entry Screen Triggers -->
         <div class="flex flex-wrap items-center gap-2">
           <label for="swimmerSelect" class="text-xs text-slate-300 font-medium">Swimmer:</label>
           <select
             id="swimmerSelect"
             onchange="handleSwimmerSwitch(this.value)"
-            class="bg-slate-800 text-white text-xs sm:text-sm border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="bg-slate-800 text-white text-xs sm:text-sm border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-400"
           ></select>
 
           <button
             type="button"
+            id="headerNewCardBtn"
             onclick="openEntryScreen('signup')"
-            class="bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+            class="bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer"
           >
             + New Card
           </button>
@@ -103,7 +117,7 @@
           <button
             type="button"
             onclick="openEntryScreen('signin')"
-            class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition-colors duration-200 cursor-pointer"
           >
             Login / Code
           </button>
@@ -136,8 +150,9 @@
           </button>
           <button
             type="button"
+            id="headerShareBtn"
             onclick="openShareModal()"
-            class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+            class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer"
           >
             Share Link
           </button>
@@ -174,15 +189,24 @@
   </header>
 
   <!-- =====================================================================
-       MAIN APPLICATION CONTAINER
+       MAIN CONTENT AREA
        ===================================================================== -->
   <main class="max-w-5xl mx-auto px-3 sm:px-6 py-6">
-    <!-- DEFAULT LOGIN / INPUT SCREEN (Shown on initial load or after signing out) -->
-    <section id="entryScreen" class="no-print max-w-xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-      <div class="bg-[#0f172a] text-white px-6 py-5 border-b border-slate-800">
+    <!-- DEFAULT SWIMMER LOGIN & NEW CARD SCREEN -->
+    <section
+      id="entryScreen"
+      class="no-print max-w-xl mx-auto bg-white rounded-2xl shadow-md border-2 border-teal-300/80 overflow-hidden transition-colors duration-200"
+    >
+      <div
+        id="entryBannerHeader"
+        class="bg-[#0f172a] text-white px-6 py-5 border-b-2 border-teal-500 transition-colors duration-200"
+      >
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">
-            DSCOL Swim Team Sign In
+          <span
+            id="entryRoleEyebrow"
+            class="text-[11px] font-bold uppercase tracking-widest text-teal-300 transition-colors duration-200"
+          >
+            DSCOL Swimmer Sign In
           </span>
 
           <!-- Mode Toggle at Top of Login / Input Screen -->
@@ -191,7 +215,7 @@
               type="button"
               id="entrySwimmerModeBtn"
               onclick="setLoginScreenMode('swimmer')"
-              class="text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer bg-blue-600 text-white"
+              class="text-xs font-semibold px-3 py-1 rounded-lg transition-colors duration-200 cursor-pointer bg-teal-600 text-white"
             >
               Swimmer Mode
             </button>
@@ -199,9 +223,9 @@
               type="button"
               id="entryManagerModeBtn"
               onclick="setLoginScreenMode('manager')"
-              class="text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer text-slate-300 hover:text-white"
+              class="text-xs font-semibold px-3 py-1 rounded-lg transition-colors duration-200 cursor-pointer text-slate-300 hover:text-white"
             >
-              Admin / Manager Mode
+              Admin / Manager
             </button>
           </div>
         </div>
@@ -210,7 +234,7 @@
           Swimmer Login &amp; New Card
         </h1>
         <p id="entryScreenSubtitle" class="text-xs sm:text-sm text-slate-300 mt-1">
-          Enter your name to generate a <span class="font-mono text-sky-300">DSCOL-NAME-XXXX</span> code and create a card, or enter an existing code.
+          Enter your name to generate a <span class="font-mono text-teal-200">DSCOL-NAME-XXXX</span> code and create a new card, or enter an existing code.
         </p>
       </div>
 
@@ -224,9 +248,9 @@
             id="entryCodeOrNameInput"
             placeholder="e.g., ZEDRICK or DSCOL-ZEDRICK-2026"
             oninput="refreshGeneratedCodePreview(this.value)"
-            class="w-full rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm text-slate-900 uppercase"
+            class="w-full rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 px-3.5 py-2.5 text-sm text-slate-900 uppercase transition"
           />
-          <p id="entryCodePreviewText" class="text-xs text-blue-700 font-medium mt-1.5">
+          <p id="entryCodePreviewText" class="text-xs text-teal-700 font-medium mt-1.5 transition-colors duration-200">
             Generated DSCOL code preview: <span class="font-mono font-bold">DSCOL-SWIMMER-2026</span>
           </p>
         </div>
@@ -262,7 +286,7 @@
           <button
             type="submit"
             id="entryPrimaryActionBtn"
-            class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition cursor-pointer"
+            class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors duration-200 cursor-pointer"
           >
             Sign In / Open Card
           </button>
@@ -270,7 +294,7 @@
             type="button"
             id="entryCreateNewCardBtn"
             onclick="createNewSwimmerCardFromEntry()"
-            class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition cursor-pointer"
+            class="w-full bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors duration-200 cursor-pointer"
           >
             + New Card
           </button>
@@ -289,15 +313,16 @@
             <button
               type="button"
               onclick="quickCodeSignIn('DSCOL-ADMIN-2026')"
-              class="font-mono bg-blue-50 hover:bg-blue-100 text-blue-800 px-2 py-0.5 rounded border border-blue-200 cursor-pointer"
+              class="font-mono bg-amber-50 hover:bg-amber-100 text-amber-900 px-2 py-0.5 rounded border border-amber-300 cursor-pointer"
             >
               DSCOL-ADMIN-2026
             </button>
           </div>
           <button
             type="button"
+            id="entryOpenCardLink"
             onclick="openProgressCardDirectly()"
-            class="font-semibold text-blue-700 hover:text-blue-900 cursor-pointer"
+            class="font-semibold text-teal-700 hover:text-teal-900 transition-colors duration-200 cursor-pointer"
           >
             Open Card View &rarr;
           </button>
@@ -308,12 +333,21 @@
     <!-- ===================================================================
          SWIMMER PROGRESS CARD SHEET
          =================================================================== -->
-    <article id="progressCardMain" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-      <!-- Card Top Banner (Navy / Blue Motif) -->
-      <div class="bg-[#0f172a] text-white px-6 py-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+    <article
+      id="progressCardMain"
+      class="hidden bg-white rounded-2xl shadow-md border-2 border-teal-300/80 overflow-hidden transition-colors duration-200"
+    >
+      <!-- Card Top Banner -->
+      <div
+        id="cardTopBanner"
+        class="bg-[#0f172a] text-white px-6 py-5 border-b-2 border-teal-500 flex flex-wrap items-center justify-between gap-4 transition-colors duration-200"
+      >
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">
+            <span
+              id="cardBannerEyebrow"
+              class="text-[11px] font-bold uppercase tracking-widest text-teal-300 transition-colors duration-200"
+            >
               DSCOL Swim Progress Card
             </span>
             <span
@@ -321,7 +355,7 @@
               contenteditable="true"
               onblur="saveInlineField('teamCode', this.textContent)"
               title="Click to edit DSCOL code"
-              class="font-mono text-xs font-bold bg-blue-600/30 text-sky-200 border border-blue-400/30 px-2.5 py-0.5 rounded-full focus:outline-none focus:ring-2 focus:ring-sky-400"
+              class="font-mono text-xs font-bold bg-teal-500/25 text-teal-100 border border-teal-300/40 px-2.5 py-0.5 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-300 transition-colors duration-200"
             ></span>
           </div>
           <h1
@@ -342,7 +376,7 @@
 
         <div class="text-left sm:text-right">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Access View</div>
-          <div id="cardAccessStatusLabel" class="text-xs font-semibold text-sky-300 mt-0.5">
+          <div id="cardAccessStatusLabel" class="text-xs font-semibold text-teal-200 mt-0.5 transition-colors duration-200">
             Personal Swimmer Card
           </div>
         </div>
@@ -420,7 +454,7 @@
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-[#0f172a] text-white text-xs uppercase tracking-wider">
+              <tr id="raceTableHeadRow" class="bg-[#0f172a] text-white text-xs uppercase tracking-wider transition-colors duration-200">
                 <th class="py-3 px-4 font-semibold">Event</th>
                 <th class="py-3 px-4 font-semibold">Meets (Click Header to Edit)</th>
                 <th class="py-3 px-4 font-semibold">Personal Best</th>
@@ -676,13 +710,12 @@
   ></div>
 
   <!-- =====================================================================
-       APPLICATION JAVASCRIPT (All logic cleanly enclosed inside <script>)
+       APPLICATION JAVASCRIPT
        ===================================================================== -->
   <script>
-    const STORAGE_KEY = "dscol_swim_card_v4_state";
+    const STORAGE_KEY = "dscol_swim_card_v6_state";
     const ADMIN_CODES = ["DSCOL-ADMIN-2026", "DSCOL-COACH-2026"];
 
-    // Creates initial sample swimmer cards for DSCOL
     function createDefaultSwimmers() {
       return [
         {
@@ -691,7 +724,7 @@
           teamCode: "DSCOL-ZEDRICK-2026",
           bestStroke: "Freestyle",
           tagline: "Building speed, rhythmic breathing, and strong turns every session.",
-          mainGoal: "Drop 50m Free below 31.50s and keep clean streamliners.",
+          mainGoal: "Drop 50m Free below 31.50s and keep clean streamlines.",
           nextPbGoal: "Beat 32.10s in 50m Freestyle at the next meet.",
           footerQuote: "Strong starts and patient turns win close races.",
           shareEnabled: true,
@@ -724,7 +757,6 @@
       ];
     }
 
-    // Creates a blank swimmer card for new sign-ups
     function createBlankSwimmer(name, teamCode, bestStroke = "Freestyle") {
       const id = `swimmer-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
       const randomToken = `${id.slice(-6)}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -747,7 +779,6 @@
       };
     }
 
-    // Loads saved state from localStorage so progress persists across browser reopens
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -768,7 +799,7 @@
           }
         }
       } catch (err) {
-        console.error("Failed to load saved state:", err);
+        console.error("Failed to load state:", err);
       }
 
       const defaults = createDefaultSwimmers();
@@ -784,14 +815,11 @@
       };
     }
 
-    // Saves state automatically to localStorage
     function persistState(statusMessage = "Saved automatically") {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const label = document.getElementById("saveStatusLabel");
-        if (label) {
-          label.textContent = statusMessage;
-        }
+        if (label) label.textContent = statusMessage;
       } catch (err) {
         console.error("Failed to save state:", err);
       }
@@ -803,7 +831,6 @@
     let loginScreenIntent = "signin";
     let toastTimeout = null;
 
-    // Safely escapes HTML strings before inserting into innerHTML
     function escapeHtml(value) {
       return String(value ?? "")
         .replace(/&/g, "&amp;")
@@ -813,7 +840,6 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Displays a non-blocking toast notification
     function showToast(message) {
       const banner = document.getElementById("toastBanner");
       if (!banner) return;
@@ -841,7 +867,6 @@
       }
     };
 
-    // Parses swim time strings like "32.10" or "1:10.90" into total seconds
     function parseSwimTimeToSeconds(timeStr) {
       if (!timeStr || typeof timeStr !== "string") return null;
       const cleaned = timeStr.trim();
@@ -860,7 +885,6 @@
       return Number.isNaN(secs) ? null : secs;
     }
 
-    // Formats seconds back into "SS.ss" or "M:SS.ss"
     function formatSecondsToSwimTime(totalSeconds) {
       if (totalSeconds === null || totalSeconds === undefined || Number.isNaN(totalSeconds)) {
         return "—";
@@ -874,7 +898,6 @@
       return `${absVal.toFixed(2)}s`;
     }
 
-    // Computes personal best, baseline/latest delta, and faster status for a single event row
     function computeEventMetrics(timesArray) {
       const parsedEntries = (timesArray || [])
         .map((raw, idx) => ({ raw, idx, sec: parseSwimTimeToSeconds(raw) }))
@@ -903,7 +926,7 @@
 
       const firstSec = parsedEntries[0].sec;
       const latestSec = parsedEntries[parsedEntries.length - 1].sec;
-      const diffFromFirst = latestSec - firstSec; // Negative means faster (time dropped)
+      const diffFromFirst = latestSec - firstSec;
       const dropFromFirst = Math.max(0, firstSec - bestSec);
 
       if (diffFromFirst < -0.005) {
@@ -930,7 +953,6 @@
       };
     }
 
-    // Computes summary statistics across all events for a swimmer
     function computeOverallSummary(swimmer) {
       const events = swimmer.events || [];
       let fasterCount = 0;
@@ -949,7 +971,160 @@
       };
     }
 
-    // Returns swimmers visible to the current user based on role and permissions
+    // Swaps visual role colors cleanly between Swimmer (Navy + Teal) and Admin/Manager (Deep Indigo + Amber/Gold)
+    function applyRoleColorTheme(activeRole) {
+      const isManager = activeRole === "manager";
+      document.body.setAttribute("data-role-theme", isManager ? "manager" : "swimmer");
+
+      const topHeader = document.getElementById("topHeaderBar");
+      const logoBadge = document.getElementById("headerLogoBadge");
+      const roleBadge = document.getElementById("headerRoleBadge");
+      const topSwimmerBtn = document.getElementById("topBarSwimmerBtn");
+      const topManagerBtn = document.getElementById("topBarManagerBtn");
+      const newCardBtn = document.getElementById("headerNewCardBtn");
+      const shareBtn = document.getElementById("headerShareBtn");
+
+      if (topHeader) {
+        topHeader.className = isManager
+          ? "no-print bg-[#1e1b4b] text-white border-b-2 border-amber-400 shadow-sm transition-colors duration-200"
+          : "no-print bg-[#0f172a] text-white border-b-2 border-teal-500 shadow-sm transition-colors duration-200";
+      }
+
+      if (logoBadge) {
+        logoBadge.className = isManager
+          ? "inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500 text-slate-950 font-extrabold text-sm transition-colors duration-200"
+          : "inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white font-extrabold text-sm transition-colors duration-200";
+      }
+
+      if (roleBadge) {
+        if (isManager) {
+          roleBadge.textContent = state.managerVerified ? "Admin / Manager Mode" : "Manager Mode";
+          roleBadge.className =
+            "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/50 transition-colors duration-200";
+        } else {
+          roleBadge.textContent = "Swimmer Mode";
+          roleBadge.className =
+            "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/40 transition-colors duration-200";
+        }
+      }
+
+      if (topSwimmerBtn && topManagerBtn) {
+        topSwimmerBtn.className = !isManager
+          ? "text-xs font-semibold px-2.5 py-1 rounded-md transition-colors duration-200 cursor-pointer bg-teal-600 text-white"
+          : "text-xs font-semibold px-2.5 py-1 rounded-md transition-colors duration-200 cursor-pointer text-slate-300 hover:text-white";
+        topManagerBtn.className = isManager
+          ? "text-xs font-semibold px-2.5 py-1 rounded-md transition-colors duration-200 cursor-pointer bg-amber-500 text-slate-950 font-bold"
+          : "text-xs font-semibold px-2.5 py-1 rounded-md transition-colors duration-200 cursor-pointer text-slate-300 hover:text-white";
+      }
+
+      if (newCardBtn) {
+        newCardBtn.className = isManager
+          ? "bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer"
+          : "bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer";
+      }
+
+      if (shareBtn) {
+        shareBtn.className = isManager
+          ? "bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer"
+          : "bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer";
+      }
+
+      // Login / Input screen accents
+      const entryScreen = document.getElementById("entryScreen");
+      const entryHeader = document.getElementById("entryBannerHeader");
+      const entryEyebrow = document.getElementById("entryRoleEyebrow");
+      const entrySwimmerBtn = document.getElementById("entrySwimmerModeBtn");
+      const entryManagerBtn = document.getElementById("entryManagerModeBtn");
+      const entrySubmitBtn = document.getElementById("entryPrimaryActionBtn");
+      const entryNewBtn = document.getElementById("entryCreateNewCardBtn");
+      const entryPreview = document.getElementById("entryCodePreviewText");
+      const entryOpenLink = document.getElementById("entryOpenCardLink");
+
+      if (entryScreen) {
+        entryScreen.className = isManager
+          ? "no-print max-w-xl mx-auto bg-white rounded-2xl shadow-md border-2 border-amber-300 overflow-hidden transition-colors duration-200"
+          : "no-print max-w-xl mx-auto bg-white rounded-2xl shadow-md border-2 border-teal-300/80 overflow-hidden transition-colors duration-200";
+      }
+      if (entryHeader) {
+        entryHeader.className = isManager
+          ? "bg-[#1e1b4b] text-white px-6 py-5 border-b-2 border-amber-400 transition-colors duration-200"
+          : "bg-[#0f172a] text-white px-6 py-5 border-b-2 border-teal-500 transition-colors duration-200";
+      }
+      if (entryEyebrow) {
+        entryEyebrow.textContent = isManager ? "DSCOL Admin / Manager Access" : "DSCOL Swimmer Sign In";
+        entryEyebrow.className = isManager
+          ? "text-[11px] font-bold uppercase tracking-widest text-amber-300 transition-colors duration-200"
+          : "text-[11px] font-bold uppercase tracking-widest text-teal-300 transition-colors duration-200";
+      }
+      if (entrySwimmerBtn && entryManagerBtn) {
+        entrySwimmerBtn.className = !isManager
+          ? "text-xs font-semibold px-3 py-1 rounded-lg transition-colors duration-200 cursor-pointer bg-teal-600 text-white"
+          : "text-xs font-semibold px-3 py-1 rounded-lg transition-colors duration-200 cursor-pointer text-slate-300 hover:text-white";
+        entryManagerBtn.className = isManager
+          ? "text-xs font-bold px-3 py-1 rounded-lg transition-colors duration-200 cursor-pointer bg-amber-500 text-slate-950"
+          : "text-xs font-semibold px-3 py-1 rounded-lg transition-colors duration-200 cursor-pointer text-slate-300 hover:text-white";
+      }
+      if (entrySubmitBtn) {
+        entrySubmitBtn.className = isManager
+          ? "w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors duration-200 cursor-pointer"
+          : "w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors duration-200 cursor-pointer";
+      }
+      if (entryNewBtn) {
+        entryNewBtn.className = isManager
+          ? "w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm py-2.5 px-4 rounded-xl transition-colors duration-200 cursor-pointer"
+          : "w-full bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors duration-200 cursor-pointer";
+      }
+      if (entryPreview) {
+        entryPreview.className = isManager
+          ? "text-xs text-amber-700 font-semibold mt-1.5 transition-colors duration-200"
+          : "text-xs text-teal-700 font-medium mt-1.5 transition-colors duration-200";
+      }
+      if (entryOpenLink) {
+        entryOpenLink.className = isManager
+          ? "font-semibold text-indigo-700 hover:text-indigo-900 transition-colors duration-200 cursor-pointer"
+          : "font-semibold text-teal-700 hover:text-teal-900 transition-colors duration-200 cursor-pointer";
+      }
+
+      // Progress Card accents
+      const cardMain = document.getElementById("progressCardMain");
+      const cardBanner = document.getElementById("cardTopBanner");
+      const cardEyebrow = document.getElementById("cardBannerEyebrow");
+      const teamCodePill = document.getElementById("displayTeamCode");
+      const accessLabel = document.getElementById("cardAccessStatusLabel");
+      const tableHeadRow = document.getElementById("raceTableHeadRow");
+
+      if (cardMain) {
+        cardMain.className = isManager
+          ? "hidden bg-white rounded-2xl shadow-md border-2 border-amber-300 overflow-hidden transition-colors duration-200"
+          : "hidden bg-white rounded-2xl shadow-md border-2 border-teal-300/80 overflow-hidden transition-colors duration-200";
+      }
+      if (cardBanner) {
+        cardBanner.className = isManager
+          ? "bg-[#1e1b4b] text-white px-6 py-5 border-b-2 border-amber-400 flex flex-wrap items-center justify-between gap-4 transition-colors duration-200"
+          : "bg-[#0f172a] text-white px-6 py-5 border-b-2 border-teal-500 flex flex-wrap items-center justify-between gap-4 transition-colors duration-200";
+      }
+      if (cardEyebrow) {
+        cardEyebrow.className = isManager
+          ? "text-[11px] font-bold uppercase tracking-widest text-amber-300 transition-colors duration-200"
+          : "text-[11px] font-bold uppercase tracking-widest text-teal-300 transition-colors duration-200";
+      }
+      if (teamCodePill) {
+        teamCodePill.className = isManager
+          ? "font-mono text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40 px-2.5 py-0.5 rounded-full focus:outline-none focus:ring-2 focus:ring-amber-300 transition-colors duration-200"
+          : "font-mono text-xs font-bold bg-teal-500/25 text-teal-100 border border-teal-300/40 px-2.5 py-0.5 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-300 transition-colors duration-200";
+      }
+      if (accessLabel) {
+        accessLabel.className = isManager
+          ? "text-xs font-semibold text-amber-200 mt-0.5 transition-colors duration-200"
+          : "text-xs font-semibold text-teal-200 mt-0.5 transition-colors duration-200";
+      }
+      if (tableHeadRow) {
+        tableHeadRow.className = isManager
+          ? "bg-[#1e1b4b] text-white text-xs uppercase tracking-wider transition-colors duration-200"
+          : "bg-[#0f172a] text-white text-xs uppercase tracking-wider transition-colors duration-200";
+      }
+    }
+
     function getAccessibleSwimmers() {
       if (state.mode === "manager" && state.managerVerified) {
         return state.swimmers;
@@ -967,7 +1142,6 @@
       return accessible[0];
     }
 
-    // Top bar Swimmer / Manager mode switch
     window.switchTopMode = function(targetMode) {
       if (targetMode === "manager") {
         if (state.managerVerified) {
@@ -977,7 +1151,9 @@
           renderApp();
           showToast("Switched to Admin / Manager Mode.");
         } else {
+          state.mode = "manager";
           openEntryScreen("signin", "manager");
+          showToast("Enter an Admin / Manager code to unlock all swimmer cards.");
         }
         return;
       }
@@ -992,10 +1168,11 @@
       showToast("Switched to Swimmer Mode.");
     };
 
-    // Sets Swimmer vs Admin/Manager mode on the Login / Input screen
     window.setLoginScreenMode = function(role) {
       loginScreenRole = role === "manager" ? "manager" : "swimmer";
+      state.mode = loginScreenRole;
       syncLoginScreenUI();
+      applyRoleColorTheme(loginScreenRole);
       const input = document.getElementById("entryCodeOrNameInput");
       if (input) {
         if (loginScreenRole === "manager" && !ADMIN_CODES.includes(input.value.trim().toUpperCase())) {
@@ -1006,11 +1183,10 @@
         refreshGeneratedCodePreview(input.value);
         input.focus();
       }
+      persistState(loginScreenRole === "manager" ? "Manager mode selected" : "Swimmer mode selected");
     };
 
     function syncLoginScreenUI() {
-      const swimmerBtn = document.getElementById("entrySwimmerModeBtn");
-      const managerBtn = document.getElementById("entryManagerModeBtn");
       const titleEl = document.getElementById("entryScreenTitle");
       const subtitleEl = document.getElementById("entryScreenSubtitle");
       const labelEl = document.getElementById("entryPrimaryLabel");
@@ -1021,15 +1197,6 @@
       const previewEl = document.getElementById("entryCodePreviewText");
 
       const isManager = loginScreenRole === "manager";
-
-      if (swimmerBtn && managerBtn) {
-        swimmerBtn.className = !isManager
-          ? "text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer bg-blue-600 text-white"
-          : "text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer text-slate-300 hover:text-white";
-        managerBtn.className = isManager
-          ? "text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer bg-blue-600 text-white"
-          : "text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer text-slate-300 hover:text-white";
-      }
 
       if (isManager) {
         if (titleEl) titleEl.textContent = "Admin / Manager Login";
@@ -1042,7 +1209,7 @@
         if (previewEl) previewEl.textContent = "Manager codes grant access across DSCOL swimmer cards.";
       } else {
         if (titleEl) titleEl.textContent = loginScreenIntent === "signup" ? "Create New DSCOL Swimmer Card" : "Swimmer Login & New Card";
-        if (subtitleEl) subtitleEl.innerHTML = 'Enter your name to generate a <span class="font-mono text-blue-700">DSCOL-NAME-XXXX</span> code, or sign in with an existing swimmer code.';
+        if (subtitleEl) subtitleEl.innerHTML = 'Enter your name to generate a <span class="font-mono font-semibold">DSCOL-NAME-XXXX</span> code, or sign in with an existing swimmer code.';
         if (labelEl) labelEl.textContent = "Swimmer Name or DSCOL Code";
         if (inputEl) inputEl.placeholder = "e.g., ZEDRICK or DSCOL-ZEDRICK-2026";
         if (strokeBox) strokeBox.classList.remove("hidden");
@@ -1054,7 +1221,6 @@
       if (stayBox) stayBox.checked = Boolean(state.staySignedIn);
     }
 
-    // Live DSCOL-NAME-XXXX preview while typing
     window.refreshGeneratedCodePreview = function(rawVal) {
       const previewEl = document.getElementById("entryCodePreviewText");
       if (!previewEl || loginScreenRole === "manager") return;
@@ -1088,6 +1254,7 @@
       const inputEl = document.getElementById("entryCodeOrNameInput");
 
       syncLoginScreenUI();
+      applyRoleColorTheme(loginScreenRole);
       if (inputEl) {
         inputEl.value = loginScreenRole === "manager" ? "DSCOL-ADMIN-2026" : "";
         refreshGeneratedCodePreview(inputEl.value);
@@ -1179,7 +1346,9 @@
     window.quickCodeSignIn = function(code) {
       const upper = (code || "").trim().toUpperCase();
       loginScreenRole = ADMIN_CODES.includes(upper) ? "manager" : "swimmer";
+      state.mode = loginScreenRole;
       syncLoginScreenUI();
+      applyRoleColorTheme(loginScreenRole);
       const inputEl = document.getElementById("entryCodeOrNameInput");
       if (inputEl) inputEl.value = upper;
       handleLoginFormSubmit({ preventDefault: () => {} });
@@ -1206,7 +1375,6 @@
       renderApp();
     };
 
-    // Inline editing on card fields
     window.saveInlineField = function(fieldKey, rawValue) {
       const swimmer = getActiveSwimmer();
       if (!swimmer) return;
@@ -1257,7 +1425,6 @@
       renderApp();
     };
 
-    // Edit Card modal
     window.openEditCardModal = function() {
       const swimmer = getActiveSwimmer();
       if (!swimmer) return;
@@ -1290,7 +1457,6 @@
       showToast("Card details updated.");
     };
 
-    // Log Meet modal
     window.openLogMeetModal = function() {
       const swimmer = getActiveSwimmer();
       if (!swimmer) return;
@@ -1336,7 +1502,6 @@
       showToast(`Logged meet "${meetName}".`);
     };
 
-    // Manage Events modal
     window.openEventsModal = function() {
       const swimmer = getActiveSwimmer();
       if (!swimmer) return;
@@ -1396,7 +1561,6 @@
       showToast(`Removed "${removed}".`);
     };
 
-    // Share Link & Permission modal
     function buildShareUrl(swimmer) {
       const url = new URL(window.location.href);
       url.searchParams.set("shareCode", swimmer.teamCode);
@@ -1445,7 +1609,6 @@
       }
     };
 
-    // Delete Card modal & confirmation
     window.openDeleteCardModal = function() {
       const swimmer = getActiveSwimmer();
       if (!swimmer) return;
@@ -1480,7 +1643,6 @@
       showToast(`Deleted card for ${deletedName}.`);
     };
 
-    // Checks URL query parameters when opened from a personalized share link
     function handleShareUrlIfPresent() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -1517,7 +1679,6 @@
         .join("");
     }
 
-    // Renders editable meet headers and race times alongside auto-calculated improvement metrics
     function renderRaceTable(swimmer) {
       const tbody = document.getElementById("raceTableBody");
       if (!tbody) return;
@@ -1572,7 +1733,6 @@
         .join("");
     }
 
-    // Renders stroke-specific tips based on the swimmer's selected Best Stroke
     function renderCoachingTips(swimmer) {
       const container = document.getElementById("coachingTipsContainer");
       if (!container) return;
@@ -1631,11 +1791,16 @@
       };
 
       const tips = strokeTipsMap[swimmer.bestStroke] || strokeTipsMap.Freestyle;
+      const isManager = state.mode === "manager";
+      const tipTitleClass = isManager
+        ? "text-xs font-extrabold uppercase tracking-wider text-indigo-800"
+        : "text-xs font-extrabold uppercase tracking-wider text-teal-800";
+
       container.innerHTML = tips
         .map(
           (tip) => `
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-blue-800">${escapeHtml(tip.title)}</div>
+            <div class="${tipTitleClass}">${escapeHtml(tip.title)}</div>
             <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">${escapeHtml(tip.body)}</p>
           </div>
         `
@@ -1643,27 +1808,10 @@
         .join("");
     }
 
-    function syncTopBarRoleUI() {
-      const badge = document.getElementById("headerRoleBadge");
-      const swimmerBtn = document.getElementById("topBarSwimmerBtn");
-      const managerBtn = document.getElementById("topBarManagerBtn");
-      const isMgr = state.mode === "manager" && state.managerVerified;
-
-      if (badge) {
-        badge.textContent = isMgr ? "Manager Mode" : "Swimmer Mode";
-      }
-      if (swimmerBtn && managerBtn) {
-        swimmerBtn.className = !isMgr
-          ? "text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer bg-blue-600 text-white"
-          : "text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer text-slate-300 hover:text-white";
-        managerBtn.className = isMgr
-          ? "text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer bg-blue-600 text-white"
-          : "text-xs font-semibold px-2.5 py-1 rounded-md transition cursor-pointer text-slate-300 hover:text-white";
-      }
-    }
-
     function renderApp() {
-      syncTopBarRoleUI();
+      const activeRoleTheme = state.isSignedIn ? state.mode : loginScreenRole;
+      applyRoleColorTheme(activeRoleTheme);
+
       const swimmer = getActiveSwimmer();
       if (!swimmer) return;
 
