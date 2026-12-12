@@ -5,12 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DSCOL Personal Swimming Progress Card</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* =====================================================================
-       THEME TOKENS & SMOOTH ROLE SWITCHING (SWIMMER VS. ADMIN / MANAGER)
+       THEME TOKENS, APPLE SF SYSTEM TYPOGRAPHY & SQUIRCLE GEOMETRY
        ===================================================================== */
     :root {
       --bg-page: #e8eef5;
@@ -25,6 +22,7 @@
       --stat-box-border: #cbd5e1;
       --table-header-bg: #23415a;
       --bar-green: #1b6b43;
+      --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
     }
 
     body[data-role="manager"] {
@@ -42,14 +40,42 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--apple-font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.011em;
       background-color: var(--bg-page);
       color: #1e293b;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
+    h1, h2, h3 {
+      letter-spacing: -0.022em;
+    }
+
+    /* Apple-inspired continuous squircle styling */
+    .squircle-card {
+      border-radius: 30px;
+      corner-shape: squircle;
+    }
+
+    .squircle-box {
+      border-radius: 18px;
+      corner-shape: squircle;
+    }
+
+    .squircle-control {
+      border-radius: 14px;
+      corner-shape: squircle;
+    }
+
+    .squircle-pill {
+      border-radius: 9999px;
+      corner-shape: squircle;
+    }
+
     .smooth-theme {
-      transition: all 0.25s ease;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes fadeSlideUp {
@@ -64,13 +90,13 @@
     }
 
     .view-animate {
-      animation: fadeSlideUp 0.25s ease forwards;
+      animation: fadeSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Inline editable visual affordance */
     [contenteditable="true"] {
       cursor: text;
-      border-radius: 6px;
+      border-radius: 8px;
       transition: background-color 0.18s ease, box-shadow 0.18s ease;
     }
 
@@ -127,7 +153,7 @@
         <div class="flex items-center gap-2">
           <span
             style="background-color: var(--brand-accent);"
-            class="smooth-theme inline-flex h-8 w-8 items-center justify-center rounded-lg font-extrabold text-xs tracking-tight text-white shadow-sm"
+            class="smooth-theme squircle-control inline-flex h-8 w-8 items-center justify-center font-extrabold text-xs tracking-tight text-white shadow-sm"
           >
             DS
           </span>
@@ -141,7 +167,7 @@
           onclick="handleTopModeBadgeClick()"
           style="background-color: var(--brand-accent-soft); color: var(--brand-accent-text); border-color: var(--brand-border-accent);"
           title="Click to switch between Swimmer Mode and Admin / Manager Mode"
-          class="smooth-theme text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border hover:opacity-90 cursor-pointer flex items-center gap-1.5"
+          class="smooth-theme squircle-pill text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 border hover:opacity-90 cursor-pointer flex items-center gap-1.5"
         >
           <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
           <span id="topModeBadgeLabel">SWIMMER</span>
@@ -153,7 +179,7 @@
             id="swimmerSwitcherSelect"
             onchange="handleSwimmerSwitch(this.value)"
             aria-label="Switch Swimmer Card"
-            class="smooth-theme bg-white/10 hover:bg-white/15 text-white text-xs font-semibold rounded-lg border border-white/20 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-300 cursor-pointer"
+            class="smooth-theme squircle-control bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/20 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-300 cursor-pointer"
           ></select>
         </div>
       </div>
@@ -168,7 +194,7 @@
           type="button"
           onclick="openLogMeetModal()"
           style="background-color: var(--brand-accent);"
-          class="smooth-theme hover:opacity-95 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm cursor-pointer flex items-center gap-1.5"
+          class="smooth-theme squircle-control hover:opacity-95 text-white text-xs font-semibold px-3.5 py-2 shadow-sm cursor-pointer flex items-center gap-1.5"
         >
           <span>+</span>
           <span>Log Swim Meet</span>
@@ -182,7 +208,7 @@
             onclick="toggleActionsMenu(event)"
             aria-expanded="false"
             aria-haspopup="true"
-            class="smooth-theme bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-lg border border-white/20 cursor-pointer flex items-center gap-1.5"
+            class="smooth-theme squircle-control bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 border border-white/20 cursor-pointer flex items-center gap-1.5"
           >
             <span>Menu</span>
             <span class="text-[10px]">&#9662;</span>
@@ -190,7 +216,7 @@
 
           <div
             id="actionsDropdownMenu"
-            class="hidden absolute right-0 mt-2 w-60 origin-top-right rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 py-1.5 z-50 text-xs font-medium"
+            class="hidden squircle-box absolute right-0 mt-2 w-60 origin-top-right bg-white text-slate-800 shadow-xl border border-slate-200 py-1.5 z-50 text-xs font-medium overflow-hidden"
           >
             <button
               type="button"
@@ -272,7 +298,7 @@
        1. DEFAULT LOGIN / NEW CARD SCREEN (NO CLUTTERED NAV BEFORE LOGIN)
        ===================================================================== -->
   <main id="loginScreen" style="display: block;" class="no-print min-h-screen flex items-center justify-center px-4 py-10">
-    <div class="view-animate w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden">
+    <div class="view-animate squircle-card w-full max-w-md bg-white shadow-xl border border-slate-200/90 overflow-hidden">
       <!-- Top Login Header with Smooth Pill Toggle -->
       <div
         style="background-color: var(--brand-navy); border-bottom-color: var(--brand-accent);"
@@ -281,20 +307,20 @@
         <!-- Animated Swimmer vs Admin/Manager Pill Toggle -->
         <div class="flex justify-center mb-4">
           <div
-            class="relative inline-grid grid-cols-2 rounded-full bg-black/25 p-1 border border-white/15 w-full max-w-xs"
+            class="squircle-pill relative inline-grid grid-cols-2 bg-black/25 p-1 border border-white/15 w-full max-w-xs"
             role="tablist"
             aria-label="Select Login Mode"
           >
             <div
               id="loginToggleSlider"
               style="background-color: var(--brand-accent);"
-              class="smooth-theme absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full shadow-sm"
+              class="smooth-theme squircle-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] shadow-sm"
             ></div>
             <button
               type="button"
               id="loginSwimmerTab"
               onclick="setLoginMode('swimmer')"
-              class="relative z-10 py-1.5 text-xs font-bold text-white rounded-full cursor-pointer transition"
+              class="squircle-pill relative z-10 py-1.5 text-xs font-bold text-white cursor-pointer transition"
             >
               Swimmer Mode
             </button>
@@ -302,7 +328,7 @@
               type="button"
               id="loginManagerTab"
               onclick="setLoginMode('manager')"
-              class="relative z-10 py-1.5 text-xs font-bold text-white/85 hover:text-white rounded-full cursor-pointer transition"
+              class="squircle-pill relative z-10 py-1.5 text-xs font-bold text-white/85 hover:text-white cursor-pointer transition"
             >
               Admin / Manager
             </button>
@@ -342,7 +368,7 @@
             autocomplete="off"
             placeholder="e.g., ZHAIRA or DSCOL-ZHAIRA-2026"
             oninput="handleLoginInputPreview(this.value)"
-            class="w-full rounded-xl border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-medium text-slate-900 uppercase transition"
+            class="squircle-control w-full border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200 px-3.5 py-2.5 text-sm font-medium text-slate-900 uppercase transition"
           />
           <p
             id="loginCodePreviewHint"
@@ -351,6 +377,40 @@
           >
             New name generates code: <span class="font-mono font-bold">DSCOL-SWIMMER-2026</span>
           </p>
+        </div>
+
+        <!-- Best Stroke & Worst Stroke Selectors for New Card Creation -->
+        <div id="loginStrokeSelectors" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="loginBestStrokeSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Best Stroke (New Card)
+            </label>
+            <select
+              id="loginBestStrokeSelect"
+              class="squircle-control w-full border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-sky-600 focus:ring-2 focus:ring-sky-200 cursor-pointer"
+            >
+              <option value="Freestyle">Freestyle</option>
+              <option value="Butterfly" selected>Butterfly</option>
+              <option value="Backstroke">Backstroke</option>
+              <option value="Breaststroke">Breaststroke</option>
+              <option value="Individual Medley (IM)">Individual Medley (IM)</option>
+            </select>
+          </div>
+          <div>
+            <label for="loginWorstStrokeSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Worst Stroke (Focus)
+            </label>
+            <select
+              id="loginWorstStrokeSelect"
+              class="squircle-control w-full border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-sky-600 focus:ring-2 focus:ring-sky-200 cursor-pointer"
+            >
+              <option value="Freestyle">Freestyle</option>
+              <option value="Butterfly">Butterfly</option>
+              <option value="Backstroke" selected>Backstroke</option>
+              <option value="Breaststroke">Breaststroke</option>
+              <option value="Individual Medley (IM)">Individual Medley (IM)</option>
+            </select>
+          </div>
         </div>
 
         <!-- Keep me signed in checkbox -->
@@ -370,7 +430,7 @@
           <button
             type="submit"
             style="background-color: var(--brand-navy);"
-            class="smooth-theme hover:opacity-95 w-full text-white font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-sm cursor-pointer"
+            class="smooth-theme squircle-control hover:opacity-95 w-full text-white font-semibold text-xs sm:text-sm py-2.5 px-4 shadow-sm cursor-pointer"
           >
             Sign In to Card
           </button>
@@ -378,7 +438,7 @@
             type="button"
             onclick="handleCreateNewCardFromLogin()"
             style="background-color: var(--brand-accent);"
-            class="smooth-theme hover:opacity-95 w-full text-white font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-sm cursor-pointer"
+            class="smooth-theme squircle-control hover:opacity-95 w-full text-white font-semibold text-xs sm:text-sm py-2.5 px-4 shadow-sm cursor-pointer"
           >
             + Create New Card
           </button>
@@ -388,7 +448,7 @@
           <button
             type="submit"
             style="background-color: var(--brand-accent);"
-            class="smooth-theme hover:opacity-95 w-full text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-sm cursor-pointer"
+            class="smooth-theme squircle-control hover:opacity-95 w-full text-white font-bold text-sm py-2.5 px-4 shadow-sm cursor-pointer"
           >
             Unlock Admin / Manager Access
           </button>
@@ -403,14 +463,14 @@
             <button
               type="button"
               onclick="fillAndOpenDemo('swimmer', 'DSCOL-ZHAIRA-2026')"
-              class="font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer transition"
+              class="squircle-control font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 border border-slate-200 cursor-pointer transition"
             >
               DSCOL-ZHAIRA-2026
             </button>
             <button
               type="button"
               onclick="fillAndOpenDemo('swimmer', 'DSCOL-ZEDRICK-2026')"
-              class="font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer transition"
+              class="squircle-control font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 border border-slate-200 cursor-pointer transition"
             >
               DSCOL-ZEDRICK-2026
             </button>
@@ -419,14 +479,14 @@
             <button
               type="button"
               onclick="fillAndOpenDemo('manager', 'DSCOL-ADMIN-2026')"
-              class="font-mono text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer transition"
+              class="squircle-control font-mono text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 px-2.5 py-1 border border-amber-300 cursor-pointer transition"
             >
               DSCOL-ADMIN-2026
             </button>
             <button
               type="button"
               onclick="fillAndOpenDemo('manager', 'DSCOL-COACH-2026')"
-              class="font-mono text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer transition"
+              class="squircle-control font-mono text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 px-2.5 py-1 border border-amber-300 cursor-pointer transition"
             >
               DSCOL-COACH-2026
             </button>
@@ -442,7 +502,7 @@
   <section id="cardViewContainer" style="display: none;" class="view-animate max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
     <article
       id="progressCardMain"
-      class="bg-white rounded-2xl shadow-lg border border-slate-200/90 px-5 py-7 sm:px-10 sm:py-9"
+      class="squircle-card bg-white shadow-lg border border-slate-200/90 px-5 py-7 sm:px-10 sm:py-9"
     >
       <!-- Centered Card Title Block -->
       <header class="text-center">
@@ -453,7 +513,7 @@
             onblur="commitCardField('teamCode', this.textContent)"
             title="Click to edit DSCOL code"
             style="color: var(--brand-navy); background-color: var(--stat-box-bg); border-color: var(--stat-box-border);"
-            class="smooth-theme font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full border"
+            class="smooth-theme squircle-pill font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 border"
           >
             DSCOL-ZHAIRA-2026
           </span>
@@ -488,7 +548,7 @@
       <!-- Three-Box Stat Strip (#edf2f7 with #cbd5e1 borders) -->
       <div
         style="background-color: var(--stat-box-bg); border-color: var(--stat-box-border);"
-        class="smooth-theme mt-5 rounded-md border grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-300"
+        class="smooth-theme squircle-box mt-5 border grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-300 overflow-hidden"
       >
         <div class="py-3.5 px-4 text-center">
           <div id="statComparableRatio" class="text-base sm:text-lg font-extrabold text-slate-700">
@@ -522,6 +582,53 @@
         </div>
       </div>
 
+      <!-- Stroke Profile Bar: Best Stroke & Worst Stroke Selectors -->
+      <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div
+          style="background-color: var(--stat-box-bg); border-color: var(--stat-box-border);"
+          class="smooth-theme squircle-box border px-3.5 py-2.5 flex items-center justify-between gap-2"
+        >
+          <label for="cardBestStrokeSelect" class="text-[11px] font-extrabold uppercase tracking-wider text-[#1b6b43] flex items-center gap-1.5">
+            <span>&#9733;</span>
+            <span>Best Stroke</span>
+          </label>
+          <select
+            id="cardBestStrokeSelect"
+            onchange="commitCardField('bestStroke', this.value)"
+            aria-label="Select Best Stroke"
+            class="squircle-control bg-white border border-slate-300 px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+          >
+            <option value="Freestyle">Freestyle</option>
+            <option value="Butterfly">Butterfly</option>
+            <option value="Backstroke">Backstroke</option>
+            <option value="Breaststroke">Breaststroke</option>
+            <option value="Individual Medley (IM)">Individual Medley (IM)</option>
+          </select>
+        </div>
+
+        <div
+          style="background-color: var(--stat-box-bg); border-color: var(--stat-box-border);"
+          class="smooth-theme squircle-box border px-3.5 py-2.5 flex items-center justify-between gap-2"
+        >
+          <label for="cardWorstStrokeSelect" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+            <span>&#127919;</span>
+            <span>Worst Stroke</span>
+          </label>
+          <select
+            id="cardWorstStrokeSelect"
+            onchange="commitCardField('worstStroke', this.value)"
+            aria-label="Select Worst Stroke"
+            class="squircle-control bg-white border border-slate-300 px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+          >
+            <option value="Freestyle">Freestyle</option>
+            <option value="Butterfly">Butterfly</option>
+            <option value="Backstroke">Backstroke</option>
+            <option value="Breaststroke">Breaststroke</option>
+            <option value="Individual Medley (IM)">Individual Medley (IM)</option>
+          </select>
+        </div>
+      </div>
+
       <!-- MY RACE TIMES Section -->
       <section class="mt-7">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -536,7 +643,7 @@
           </span>
         </div>
 
-        <div class="overflow-x-auto border border-slate-300">
+        <div class="squircle-box overflow-x-auto border border-slate-300">
           <table class="w-full border-collapse text-xs sm:text-sm">
             <thead id="raceTableHead"></thead>
             <tbody id="raceTableBody" class="divide-y divide-slate-300"></tbody>
@@ -559,6 +666,52 @@
         <div id="improvementBarsList" class="space-y-2.5"></div>
       </section>
 
+      <!-- TARGETED AREA FOR IMPROVEMENT Section -->
+      <section class="mt-7 pt-6 border-t border-slate-200/90">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2
+              style="color: var(--brand-navy);"
+              class="smooth-theme text-xs sm:text-sm font-extrabold uppercase tracking-wider"
+            >
+              TARGETED AREA FOR IMPROVEMENT
+            </h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Auto-detected focus areas from your worst stroke &amp; slower/uncompared events, plus custom technique goals.
+            </p>
+          </div>
+          <span
+            id="worstStrokeFocusPill"
+            class="squircle-pill bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-bold px-3 py-1"
+          >
+            Focus Stroke: Backstroke
+          </span>
+        </div>
+
+        <!-- Auto-Detected Events Needing Focus -->
+        <div id="autoTargetedAlerts" class="flex flex-wrap gap-2 mb-3"></div>
+
+        <!-- Custom Editable Targeted Focus Notes -->
+        <div id="customTargetedList" class="space-y-2"></div>
+
+        <!-- Add New Focus Area Form -->
+        <form onsubmit="handleAddTargetedNote(event)" class="no-print mt-3 flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            id="newTargetedFocusInput"
+            placeholder="Add a focus goal (e.g., Faster flip turns on 50m Freestyle)..."
+            class="squircle-control flex-1 border border-slate-300 px-3.5 py-2 text-xs font-medium text-slate-800 focus:border-sky-600 focus:ring-2 focus:ring-sky-200 focus:outline-none"
+          />
+          <button
+            type="submit"
+            style="background-color: var(--brand-navy);"
+            class="smooth-theme squircle-control hover:opacity-95 text-white text-xs font-semibold px-4 py-2 cursor-pointer shrink-0"
+          >
+            + Add Focus Area
+          </button>
+        </form>
+      </section>
+
       <!-- Centered Italic Footer Quote -->
       <footer class="mt-8 pt-2 text-center">
         <p
@@ -579,7 +732,7 @@
        ===================================================================== -->
   <!-- 1. Log Swim Meet Modal -->
   <div id="logMeetModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="squircle-card bg-white max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Log Swim Meet Results</h3>
         <button type="button" onclick="closeModal('logMeetModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
@@ -595,7 +748,7 @@
               id="meetTitleInput"
               required
               placeholder="e.g., Regional Meet"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              class="squircle-control w-full border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -606,16 +759,16 @@
               type="text"
               id="meetDateInput"
               placeholder="e.g., DEC 12"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase"
+              class="squircle-control w-full border border-slate-300 px-3 py-2 text-sm uppercase"
             />
           </div>
         </div>
         <div id="logMeetEventInputs" class="max-h-64 overflow-y-auto space-y-2 pr-1 border-t border-b border-slate-100 py-2"></div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('logMeetModal')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
+          <button type="button" onclick="closeModal('logMeetModal')" class="squircle-control px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
             Cancel
           </button>
-          <button type="submit" style="background-color: var(--brand-accent);" class="px-4 py-2 text-xs font-semibold rounded-lg text-white hover:opacity-95 cursor-pointer">
+          <button type="submit" style="background-color: var(--brand-accent);" class="squircle-control px-4 py-2 text-xs font-semibold text-white hover:opacity-95 cursor-pointer">
             Save Meet Results
           </button>
         </div>
@@ -625,7 +778,7 @@
 
   <!-- 2. Edit Card Details Modal -->
   <div id="editCardModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="squircle-card bg-white max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Edit Card Details</h3>
         <button type="button" onclick="closeModal('editCardModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
@@ -636,38 +789,64 @@
             <label for="editSwimmerNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
               Swimmer Name
             </label>
-            <input type="text" id="editSwimmerNameInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase" />
+            <input type="text" id="editSwimmerNameInput" required class="squircle-control w-full border border-slate-300 px-3 py-2 text-sm uppercase" />
           </div>
           <div>
             <label for="editTeamCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
               DSCOL Code
             </label>
-            <input type="text" id="editTeamCodeInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono uppercase" />
+            <input type="text" id="editTeamCodeInput" required class="squircle-control w-full border border-slate-300 px-3 py-2 text-sm font-mono uppercase" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editBestStrokeSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Best Stroke
+            </label>
+            <select id="editBestStrokeSelect" class="squircle-control w-full border border-slate-300 bg-white px-3 py-2 text-sm">
+              <option value="Freestyle">Freestyle</option>
+              <option value="Butterfly">Butterfly</option>
+              <option value="Backstroke">Backstroke</option>
+              <option value="Breaststroke">Breaststroke</option>
+              <option value="Individual Medley (IM)">Individual Medley (IM)</option>
+            </select>
+          </div>
+          <div>
+            <label for="editWorstStrokeSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Worst Stroke
+            </label>
+            <select id="editWorstStrokeSelect" class="squircle-control w-full border border-slate-300 bg-white px-3 py-2 text-sm">
+              <option value="Freestyle">Freestyle</option>
+              <option value="Butterfly">Butterfly</option>
+              <option value="Backstroke">Backstroke</option>
+              <option value="Breaststroke">Breaststroke</option>
+              <option value="Individual Medley (IM)">Individual Medley (IM)</option>
+            </select>
           </div>
         </div>
         <div>
           <label for="editTaglineInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
             Tagline
           </label>
-          <input type="text" id="editTaglineInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="editTaglineInput" class="squircle-control w-full border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div>
           <label for="editMainGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
             My Goal
           </label>
-          <input type="text" id="editMainGoalInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="editMainGoalInput" class="squircle-control w-full border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div>
           <label for="editFooterQuoteInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
             Footer Quote
           </label>
-          <input type="text" id="editFooterQuoteInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="editFooterQuoteInput" class="squircle-control w-full border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('editCardModal')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
+          <button type="button" onclick="closeModal('editCardModal')" class="squircle-control px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
             Cancel
           </button>
-          <button type="submit" style="background-color: var(--brand-navy);" class="px-4 py-2 text-xs font-semibold rounded-lg text-white hover:opacity-95 cursor-pointer">
+          <button type="submit" style="background-color: var(--brand-navy);" class="squircle-control px-4 py-2 text-xs font-semibold text-white hover:opacity-95 cursor-pointer">
             Save Card Details
           </button>
         </div>
@@ -677,21 +856,21 @@
 
   <!-- 3. Manage Events Modal -->
   <div id="eventsModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="squircle-card bg-white max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Manage Swim Events</h3>
         <button type="button" onclick="closeModal('eventsModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
       </div>
-      <div id="eventsManageList" class="max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl px-3"></div>
+      <div id="eventsManageList" class="squircle-box max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 px-3"></div>
       <form onsubmit="handleAddEventSubmit(event)" class="flex gap-2">
         <input
           type="text"
           id="newEventNameInput"
           required
           placeholder="e.g., 200m Freestyle"
-          class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          class="squircle-control flex-1 border border-slate-300 px-3 py-2 text-sm"
         />
-        <button type="submit" style="background-color: var(--brand-navy);" class="px-4 py-2 text-xs font-semibold rounded-lg text-white hover:opacity-95 cursor-pointer">
+        <button type="submit" style="background-color: var(--brand-navy);" class="squircle-control px-4 py-2 text-xs font-semibold text-white hover:opacity-95 cursor-pointer">
           Add Event
         </button>
       </form>
@@ -700,7 +879,7 @@
 
   <!-- 4. Share Card Link & Permissions Modal -->
   <div id="shareModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="squircle-card bg-white max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Share Card Link &amp; Permissions</h3>
         <button type="button" onclick="closeModal('shareModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
@@ -708,7 +887,7 @@
       <p class="text-xs text-slate-600 leading-relaxed">
         Swimmers can only view their own progress card unless you enable personalized link sharing or sign in with an Admin / Manager code.
       </p>
-      <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-semibold text-slate-800 cursor-pointer">
+      <label class="squircle-box flex items-center justify-between bg-slate-50 border border-slate-200 p-3 text-xs font-semibold text-slate-800 cursor-pointer">
         <span>Enable personalized share link</span>
         <input
           type="checkbox"
@@ -726,13 +905,13 @@
             type="text"
             id="shareLinkOutput"
             readonly
-            class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-700"
+            class="squircle-control flex-1 border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-700"
           />
           <button
             type="button"
             onclick="copyShareLinkToClipboard()"
             style="background-color: var(--brand-navy);"
-            class="px-3.5 py-2 text-xs font-semibold rounded-lg text-white hover:opacity-95 cursor-pointer"
+            class="squircle-control px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 cursor-pointer"
           >
             Copy
           </button>
@@ -749,7 +928,7 @@
         <button
           type="button"
           onclick="closeModal('shareModal')"
-          class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer"
+          class="squircle-control px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer"
         >
           Done
         </button>
@@ -759,7 +938,7 @@
 
   <!-- 5. Enter Another Code / Quick Switch Modal -->
   <div id="enterCodeModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="squircle-card bg-white max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Enter Swimmer or Admin Code</h3>
         <button type="button" onclick="closeModal('enterCodeModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
@@ -774,17 +953,17 @@
             id="modalCodeInput"
             required
             placeholder="e.g., DSCOL-ADMIN-2026 or DSCOL-ZHAIRA-2026"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono uppercase"
+            class="squircle-control w-full border border-slate-300 px-3 py-2 text-sm font-mono uppercase"
           />
           <p class="text-[11px] text-slate-500 mt-1">
             Admin codes: <span class="font-mono font-semibold">DSCOL-ADMIN-2026</span> or <span class="font-mono font-semibold">DSCOL-COACH-2026</span>
           </p>
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('enterCodeModal')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
+          <button type="button" onclick="closeModal('enterCodeModal')" class="squircle-control px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
             Cancel
           </button>
-          <button type="submit" style="background-color: var(--brand-navy);" class="px-4 py-2 text-xs font-semibold rounded-lg text-white hover:opacity-95 cursor-pointer">
+          <button type="submit" style="background-color: var(--brand-navy);" class="squircle-control px-4 py-2 text-xs font-semibold text-white hover:opacity-95 cursor-pointer">
             Access Card
           </button>
         </div>
@@ -794,16 +973,16 @@
 
   <!-- 6. Delete Card Confirmation Modal (No window.confirm) -->
   <div id="deleteCardModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="squircle-card bg-white max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Delete This Progress Card?</h3>
       <p id="deleteConfirmMessage" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
         Are you sure you want to permanently remove this swimmer card from local storage?
       </p>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeModal('deleteCardModal')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
+        <button type="button" onclick="closeModal('deleteCardModal')" class="squircle-control px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
           Cancel
         </button>
-        <button type="button" onclick="confirmDeleteCurrentCard()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
+        <button type="button" onclick="confirmDeleteCurrentCard()" class="squircle-control px-4 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
           Delete Card
         </button>
       </div>
@@ -813,14 +992,14 @@
   <!-- Floating Toast Feedback -->
   <div
     id="toastBanner"
-    class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 shadow-xl border border-slate-700"
+    class="no-print squircle-control fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 shadow-xl border border-slate-700"
   ></div>
 
   <!-- =====================================================================
        APPLICATION LOGIC (SELF-CONTAINED, ERROR-GUARDED, PERSISTENT)
        ===================================================================== -->
   <script>
-    const STORAGE_KEY = "dscol_swim_progress_v9";
+    const STORAGE_KEY = "dscol_swim_progress_v10";
     const ADMIN_CODES = ["DSCOL-ADMIN-2026", "DSCOL-COACH-2026", "DSCOL-MANAGER-2026"];
 
     /**
@@ -835,6 +1014,12 @@
           teamCode: "DSCOL-ZHAIRA-2026",
           tagline: "Every second counts. Every improvement matters.",
           mainGoal: "Beat my own personal best!",
+          bestStroke: "Butterfly",
+          worstStroke: "Backstroke",
+          targetedImprovements: [
+            "Maintain fast dolphin kick off the wall in 50m & 100m events",
+            "Build endurance for 50m Butterfly & 100m Freestyle benchmark times"
+          ],
           footerQuote: '"Medals are bonuses. My real achievement is how much I have improved."',
           shareEnabled: true,
           shareToken: "zhaira-share-2026",
@@ -862,6 +1047,12 @@
           teamCode: "DSCOL-ZEDRICK-2026",
           tagline: "Every second counts. Every improvement matters.",
           mainGoal: "Drop 50m Freestyle below 31.50 seconds!",
+          bestStroke: "Freestyle",
+          worstStroke: "Breaststroke",
+          targetedImprovements: [
+            "Tighter streamline & faster pullout on 25m Breaststroke",
+            "Keep steady stroke tempo in final 15m of 100m Freestyle"
+          ],
           footerQuote: '"Medals are bonuses. My real achievement is how much I have improved."',
           shareEnabled: true,
           shareToken: "zedrick-share-2026",
@@ -885,7 +1076,7 @@
     /**
      * Creates a fresh swimmer progress card with default events and 3 blank meet columns.
      */
-    function buildBlankSwimmer(rawName, customCode) {
+    function buildBlankSwimmer(rawName, customCode, bestStroke = "Freestyle", worstStroke = "Backstroke") {
       const cleanName = (rawName || "SWIMMER").trim().toUpperCase();
       const slug = cleanName.replace(/[^A-Z0-9]/g, "").slice(0, 12) || "SWIMMER";
       const randomSuffix = Math.floor(1000 + Math.random() * 9000);
@@ -897,6 +1088,11 @@
         teamCode,
         tagline: "Every second counts. Every improvement matters.",
         mainGoal: "Beat my own personal best!",
+        bestStroke: bestStroke || "Freestyle",
+        worstStroke: worstStroke || "Backstroke",
+        targetedImprovements: [
+          `Build endurance & cleaner technique in ${worstStroke || "Backstroke"}`
+        ],
         footerQuote: '"Medals are bonuses. My real achievement is how much I have improved."',
         shareEnabled: false,
         shareToken: `${slug.toLowerCase()}-${Math.random().toString(36).slice(2, 9)}`,
@@ -1112,6 +1308,7 @@
       const managerBtns = document.getElementById("managerLoginButtons");
       const swimmerDemos = document.getElementById("swimmerDemoPills");
       const managerDemos = document.getElementById("managerDemoPills");
+      const strokeSelectors = document.getElementById("loginStrokeSelectors");
 
       if (appState.loginMode === "manager") {
         if (slider) slider.style.transform = "translateX(100%)";
@@ -1128,6 +1325,7 @@
         if (hintEl) {
           hintEl.innerHTML = 'Demo codes: <span class="font-mono font-bold">DSCOL-ADMIN-2026</span> or <span class="font-mono font-bold">DSCOL-COACH-2026</span>';
         }
+        if (strokeSelectors) strokeSelectors.classList.add("hidden");
         if (swimmerBtns) swimmerBtns.classList.add("hidden");
         if (managerBtns) managerBtns.classList.remove("hidden");
         if (swimmerDemos) swimmerDemos.classList.add("hidden");
@@ -1147,6 +1345,7 @@
         if (hintEl) {
           hintEl.innerHTML = 'New name generates code: <span class="font-mono font-bold">DSCOL-SWIMMER-2026</span>';
         }
+        if (strokeSelectors) strokeSelectors.classList.remove("hidden");
         if (swimmerBtns) swimmerBtns.classList.remove("hidden");
         if (managerBtns) managerBtns.classList.add("hidden");
         if (swimmerDemos) swimmerDemos.classList.remove("hidden");
@@ -1260,7 +1459,12 @@
         const parts = clean.split("-");
         swimmerName = parts[1] && parts[1] !== "2026" ? parts[1] : "SWIMMER";
       }
-      const created = buildBlankSwimmer(swimmerName, customCode);
+      const bestStrokeEl = document.getElementById("loginBestStrokeSelect");
+      const worstStrokeEl = document.getElementById("loginWorstStrokeSelect");
+      const chosenBest = bestStrokeEl ? bestStrokeEl.value : "Freestyle";
+      const chosenWorst = worstStrokeEl ? worstStrokeEl.value : "Backstroke";
+
+      const created = buildBlankSwimmer(swimmerName, customCode, chosenBest, chosenWorst);
       appState.swimmers.push(created);
       appState.activeRole = "swimmer";
       appState.ownedSwimmerId = created.id;
@@ -1369,17 +1573,8 @@
       swimmer[fieldKey] = clean;
       persistState("Saved changes");
       renderSwimmerSwitcher();
-    };
-
-    window.commitMeetHeader = function(meetIdx, partKey, rawText) {
-      const swimmer = getActiveSwimmer();
-      if (!swimmer.meets || !swimmer.meets[meetIdx]) return;
-      const clean = (rawText || "").trim();
-      if (clean) {
-        swimmer.meets[meetIdx][partKey] = partKey === "date" ? clean.toUpperCase() : clean;
-        persistState("Saved meet");
-      } else {
-        renderAppView();
+      if (fieldKey === "worstStroke" || fieldKey === "bestStroke") {
+        renderTargetedImprovements(swimmer);
       }
     };
 
@@ -1549,7 +1744,7 @@
               <div class="col-span-5 sm:col-span-5 border-l border-slate-300 pl-0.5 py-0.5 flex items-center">
                 <div
                   style="width: ${pct}%; background-color: ${barBg};"
-                  class="h-3.5 rounded-[1px] transition-all duration-300"
+                  class="h-3.5 rounded-[4px] transition-all duration-300"
                   title="${escapeHtml(row.name)}: ${escapeHtml(valueText)}"
                 ></div>
               </div>
@@ -1560,6 +1755,191 @@
           `;
         })
         .join("");
+    }
+
+    /**
+     * Renders the Targeted Area for Improvement section:
+     * 1) Auto-flags events matching the swimmer's Worst Stroke, slower events, or events needing a benchmark comparison.
+     * 2) Displays custom editable & removable focus notes saved in localStorage.
+     */
+    function renderTargetedImprovements(swimmer) {
+      const worstPill = document.getElementById("worstStrokeFocusPill");
+      const alertsBox = document.getElementById("autoTargetedAlerts");
+      const customBox = document.getElementById("customTargetedList");
+
+      const worstStroke = swimmer.worstStroke || "Backstroke";
+      if (worstPill) {
+        worstPill.textContent = `Focus Stroke: ${worstStroke}`;
+      }
+
+      if (alertsBox) {
+        const autoBadges = [];
+        const worstKeyword = worstStroke.split(" ")[0].toLowerCase();
+
+        (swimmer.events || []).forEach((ev) => {
+          const comp = computeEventComparison(ev.times);
+          const validCount = (ev.times || []).filter((t) => parseSwimSeconds(t) !== null).length;
+
+          if (comp.slower) {
+            autoBadges.push({
+              label: `${ev.name} (+${comp.diffSec.toFixed(2)}s slower — pacing focus)`,
+              style: "bg-rose-50 border-rose-200 text-rose-800"
+            });
+          } else if (ev.name.toLowerCase().includes(worstKeyword)) {
+            autoBadges.push({
+              label: `${ev.name} (Worst Stroke Priority)`,
+              style: "bg-amber-50 border-amber-200 text-amber-900"
+            });
+          } else if (validCount === 1) {
+            autoBadges.push({
+              label: `${ev.name} (Needs 2nd meet time)`,
+              style: "bg-slate-100 border-slate-200 text-slate-700"
+            });
+          }
+        });
+
+        alertsBox.innerHTML =
+          autoBadges.length > 0
+            ? autoBadges
+                .map(
+                  (b) =>
+                    `<span class="squircle-pill border px-2.5 py-1 text-[11px] font-semibold ${b.style}">${escapeHtml(b.label)}</span>`
+                )
+                .join("")
+            : `<span class="squircle-pill bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 text-[11px] font-semibold">All compared events are improving!</span>`;
+      }
+
+      if (customBox) {
+        if (!Array.isArray(swimmer.targetedImprovements)) {
+          swimmer.targetedImprovements = [];
+        }
+
+        customBox.innerHTML =
+          swimmer.targetedImprovements.length > 0
+            ? swimmer.targetedImprovements
+                .map(
+                  (note, idx) => `
+                  <div class="squircle-box bg-[#f8fafc] border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-start gap-2.5 flex-1 min-w-0">
+                      <span class="text-amber-600 font-bold text-xs mt-0.5">&#9679;</span>
+                      <p
+                        contenteditable="true"
+                        onblur="commitTargetedNoteEdit(${idx}, this.textContent)"
+                        title="Click to edit focus goal"
+                        class="text-xs sm:text-sm font-medium text-slate-800 flex-1 px-1"
+                      >${escapeHtml(note)}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="removeTargetedNote(${idx})"
+                      title="Remove focus area"
+                      class="no-print text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 cursor-pointer"
+                    >
+                      &times;
+                    </button>
+                  </div>
+                `
+                )
+                .join("")
+            : `<p class="text-xs text-slate-400 italic">No custom focus notes yet. Add a specific technique or split goal below.</p>`;
+      }
+    }
+
+    window.handleAddTargetedNote = function(event) {
+      event.preventDefault();
+      const swimmer = getActiveSwimmer();
+      const input = document.getElementById("newTargetedFocusInput");
+      const text = input ? input.value.trim() : "";
+      if (!text) return;
+
+      if (!Array.isArray(swimmer.targetedImprovements)) {
+        swimmer.targetedImprovements = [];
+      }
+      swimmer.targetedImprovements.push(text);
+      if (input) input.value = "";
+      persistState("Focus added");
+      renderTargetedImprovements(swimmer);
+      showToast("Added targeted improvement focus!");
+    };
+
+    window.commitTargetedNoteEdit = function(idx, rawText) {
+      const swimmer = getActiveSwimmer();
+      if (!Array.isArray(swimmer.targetedImprovements) || swimmer.targetedImprovements[idx] === undefined) return;
+      const clean = (rawText || "").trim();
+      if (!clean) {
+        renderTargetedImprovements(swimmer);
+        return;
+      }
+      swimmer.targetedImprovements[idx] = clean;
+      persistState("Focus saved");
+    };
+
+    window.removeTargetedNote = function(idx) {
+      const swimmer = getActiveSwimmer();
+      if (!Array.isArray(swimmer.targetedImprovements)) return;
+      swimmer.targetedImprovements.splice(idx, 1);
+      persistState("Focus removed");
+      renderTargetedImprovements(swimmer);
+    };
+
+    function renderAppView() {
+      const loginScreen = document.getElementById("loginScreen");
+      const topBar = document.getElementById("topControlBar");
+      const cardContainer = document.getElementById("cardViewContainer");
+
+      if (!appState.isSignedIn) {
+        applyThemeRole(appState.loginMode);
+        if (loginScreen) loginScreen.style.display = "flex";
+        if (topBar) topBar.style.display = "none";
+        if (cardContainer) cardContainer.style.display = "none";
+        const keepBox = document.getElementById("keepSignedInCheckbox");
+        if (keepBox) keepBox.checked = Boolean(appState.keepSignedIn);
+        return;
+      }
+
+      applyThemeRole(appState.activeRole);
+      if (loginScreen) loginScreen.style.display = "none";
+      if (topBar) topBar.style.display = "block";
+      if (cardContainer) cardContainer.style.display = "block";
+
+      const modeLabel = document.getElementById("topModeBadgeLabel");
+      if (modeLabel) {
+        modeLabel.textContent =
+          appState.activeRole === "manager" && appState.managerUnlocked
+            ? "ADMIN / MANAGER"
+            : "SWIMMER";
+      }
+
+      const swimmer = getActiveSwimmer();
+      renderSwimmerSwitcher();
+
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+
+      setText("cardTeamCodeBadge", swimmer.teamCode || "DSCOL-SWIMMER-2026");
+      setText("cardSwimmerName", swimmer.name || "SWIMMER");
+      setText("cardTagline", swimmer.tagline || "Every second counts. Every improvement matters.");
+      setText("cardMainGoal", swimmer.mainGoal || "Beat my own personal best!");
+      setText(
+        "cardFooterQuote",
+        swimmer.footerQuote || '"Medals are bonuses. My real achievement is how much I have improved."'
+      );
+
+      const bestSelect = document.getElementById("cardBestStrokeSelect");
+      if (bestSelect) bestSelect.value = swimmer.bestStroke || "Freestyle";
+
+      const worstSelect = document.getElementById("cardWorstStrokeSelect");
+      if (worstSelect) worstSelect.value = swimmer.worstStroke || "Backstroke";
+
+      const stats = computeCardSummaryStats(swimmer);
+      setText("statComparableRatio", stats.ratioText);
+      setText("statLargestDrop", stats.largestDropText);
+
+      renderRaceTimesTable(swimmer);
+      renderImprovementBarChart(swimmer);
+      renderTargetedImprovements(swimmer);
     }
 
     function renderAppView() {
@@ -1687,6 +2067,8 @@
       const swimmer = getActiveSwimmer();
       document.getElementById("editSwimmerNameInput").value = swimmer.name || "";
       document.getElementById("editTeamCodeInput").value = swimmer.teamCode || "";
+      document.getElementById("editBestStrokeSelect").value = swimmer.bestStroke || "Freestyle";
+      document.getElementById("editWorstStrokeSelect").value = swimmer.worstStroke || "Backstroke";
       document.getElementById("editTaglineInput").value = swimmer.tagline || "";
       document.getElementById("editMainGoalInput").value = swimmer.mainGoal || "";
       document.getElementById("editFooterQuoteInput").value = swimmer.footerQuote || "";
@@ -1698,6 +2080,8 @@
       const swimmer = getActiveSwimmer();
       swimmer.name = document.getElementById("editSwimmerNameInput").value.trim().toUpperCase() || swimmer.name;
       swimmer.teamCode = document.getElementById("editTeamCodeInput").value.trim().toUpperCase() || swimmer.teamCode;
+      swimmer.bestStroke = document.getElementById("editBestStrokeSelect").value || swimmer.bestStroke;
+      swimmer.worstStroke = document.getElementById("editWorstStrokeSelect").value || swimmer.worstStroke;
       swimmer.tagline = document.getElementById("editTaglineInput").value.trim() || swimmer.tagline;
       swimmer.mainGoal = document.getElementById("editMainGoalInput").value.trim() || swimmer.mainGoal;
       swimmer.footerQuote = document.getElementById("editFooterQuoteInput").value.trim() || swimmer.footerQuote;
